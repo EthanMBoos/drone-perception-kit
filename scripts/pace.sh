@@ -46,7 +46,7 @@ if [ "$command" = pull ]; then
     # The one command for a laptop. PACE_HOST is how ssh reaches ICE from it.
     : "${PACE_HOST:?Set PACE_HOST, such as YOUR_USERNAME@login-ice.pace.gatech.edu}"
     mkdir -p "$REPO/runs/$1"
-    rsync -a --info=progress2 "$PACE_HOST:scratch/drone-perception-kit/runs/$1/" "$REPO/runs/$1/"
+    rsync -a "$PACE_HOST:scratch/drone-perception-kit/runs/$1/" "$REPO/runs/$1/"
     echo "runs/$1"
     exit
 fi
