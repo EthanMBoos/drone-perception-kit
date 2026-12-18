@@ -31,6 +31,8 @@ uv run kit export --name depth-small --model depth-anything/Depth-Anything-V2-Sm
 uv run kit predict runs/depth-small photo.jpg --out out
 ```
 
+That leaves a picture in `out/` of the photo beside what the model gave.
+
 Segmentation models are exported when they finish training. From code:
 
 ```python
@@ -49,7 +51,8 @@ queues a job there and runs the same `kit` command on the node:
 scripts/pace.sh gpu uv run kit train seg --name b0
 ```
 
-Setup and the rest: [docs/PACE.md](docs/PACE.md).
+A finished run is copied back to look at, and to use here, with
+`scripts/pace.sh pull NAME`. Setup and the rest: [docs/PACE.md](docs/PACE.md).
 
 ## Simulator
 

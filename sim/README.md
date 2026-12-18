@@ -23,9 +23,14 @@ controller.
 uv run kit sim sim/routes/example.json --out runs/sim/yard
 ```
 
-That starts Unreal with no window, flies the route, and saves the color image
-and the true depth of every frame. `--window` shows the view. `--labels` and
-`--depth` each take an exported model's folder and run it on every frame.
+That starts Unreal with no window and flies the route. `--window` shows the
+view. `--labels` and `--depth` each take an exported model's folder and run it
+on every frame.
+
+Each frame leaves one picture to look at, `0000.jpg` and so on: the camera
+image, the true depth with distances written on it, the model's depth, where
+that is wrong and by how many meters, and the model's labels. The numbers
+behind it are saved beside it.
 
 The example needs no data. It flies over a yard of colored boxes that the
 project builds itself, and is the check that the camera, the depth and the link

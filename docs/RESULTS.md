@@ -104,6 +104,8 @@ Depth Anything V2 Small, relative, as downloaded, against the simulator's true
 depth, shape only, over the 72 of 79 frames that are mostly on the mesh: 2.5%
 median and 6.7% worst on one build of the park, and 2.6% and 11.1% on a second.
 The reconstruction does not come out the same twice, so the worst frame moves.
+Calling every pixel the frame's median depth, as if the ground were level, gives
+12.5%: 4.9% looking down and 20.8% slanted, where the model gives 2.1% and 3.3%.
 
 The 3D model is sharp from about 15 m up and smeared below that.
 

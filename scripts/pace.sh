@@ -5,6 +5,7 @@
 #   scripts/pace.sh cpu CMD...             run CMD as a job on a CPU node (downloads, preparing data)
 #   scripts/pace.sh gpu [CARD] CMD...      run CMD as a job on a GPU node
 #   scripts/pace.sh results                one line per finished run
+#   scripts/pace.sh pull NAME              from a laptop: copy runs/NAME there to runs/NAME here
 #
 # CARD is l40s (default), h100, h200, a100 or v100. Run these on a login node.
 # Each job's log is in scratch. One more runs inside a job, on its node:
@@ -41,6 +42,14 @@ submit() {
 
 command="${1:-}"
 [ $# -eq 0 ] || shift
+if [ "$command" = pull ]; then
+    # The one command for a laptop. PACE_HOST is how ssh reaches ICE from it.
+    : "${PACE_HOST:?Set PACE_HOST, such as YOUR_USERNAME@login-ice.pace.gatech.edu}"
+    mkdir -p "$REPO/runs/$1"
+    rsync -a --info=progress2 "$PACE_HOST:scratch/drone-perception-kit/runs/$1/" "$REPO/runs/$1/"
+    echo "runs/$1"
+    exit
+fi
 environment
 case "$command" in
 setup)
@@ -83,7 +92,7 @@ run)
     "$@"
     ;;
 *)
-    sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac

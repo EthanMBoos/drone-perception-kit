@@ -21,6 +21,17 @@ Wait for a job to finish before queuing the step that needs it. `squeue --me` sh
 `PD` for waiting and `R` for running. `gpu` takes a card name first, as in
 `scripts/pace.sh gpu h100 uv run ...`.
 
+## Getting a run back
+
+A run folder holds its score, pictures of the held-out photos beside the
+model's labels, and the exported model. From a laptop, in its own clone:
+
+```bash
+export PACE_HOST=YOUR_USERNAME@login-ice.pace.gatech.edu
+scripts/pace.sh pull b0
+open runs/b0
+```
+
 ## Storage
 
 Home on ICE is 30 GB, so the clone goes in home and everything large in scratch.

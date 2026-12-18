@@ -2,6 +2,9 @@
 
 kit predict runs/seg-dinov2-s-tune photo.jpg more.jpg --out out
 
+Each photo leaves a picture to look at, the photo beside what the model gave, and a .npy
+file with the numbers.
+
 From code, for a simulator's camera:
 
     model = Model("runs/seg-dinov2-s-tune")
@@ -20,12 +23,16 @@ import numpy as np
 import onnxruntime
 from PIL import Image
 
+from perception_kit import view
+
 
 class Model:
     def __init__(self, folder: str | Path):
         folder = Path(folder)
         self.info = json.loads((folder / "model.json").read_text())
         self.kind = self.info["kind"]
+        # A relative depth model gives inverse depth with no scale: the shape of the scene only.
+        self.relative = "inverse" in self.info.get("meaning", "")
         _, _, self.height, self.width = self.info["input"]["shape"]
         # An NVIDIA GPU if onnxruntime-gpu is installed in place of onnxruntime, else the CPU.
         have = onnxruntime.get_available_providers()
@@ -49,14 +56,13 @@ class Model:
         return self.session.run([output], {"image": image})[0][0]
 
     def picture(self, out: np.ndarray) -> Image.Image:
-        """Labels in their class colors, or depth in gray with nearer darker."""
+        """Labels in their class colors with names, or depth with yellow near and purple far."""
         if self.kind == "labels":
-            return Image.fromarray(np.array([c["color"] for c in self.info["classes"]], np.uint8)[out])
-        low, high = np.percentile(out, [2, 98])
-        gray = np.clip((out - low) / (high - low + 1e-6), 0, 1)
-        if "inverse" in self.info.get("meaning", ""):
-            gray = 1 - gray
-        return Image.fromarray((255 * gray).astype(np.uint8))
+            return view.labels(out, self.info["classes"])
+        if self.relative:
+            # Larger is nearer, and there are no meters to write on it.
+            return view.shade(-out, *np.percentile(-out, [2, 98])).resize(view.SIZE)
+        return view.depth(out, *np.percentile(out, [2, 98]))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -73,6 +79,9 @@ def main(argv: list[str] | None = None) -> None:
         out = model(frame)
         took = 1000 * (time.time() - start)
         to = Path(a.out) / f"{Path(photo).stem}_{model.kind}"
-        model.picture(out).save(f"{to}.png")
         np.save(f"{to}.npy", out)
-        print(f"{to}.png  {took:.0f} ms")
+        caption = model.kind
+        if model.kind == "depth":
+            caption = "depth: yellow near, purple far" + (", shape only, no meters" if model.relative else "")
+        view.panel([("photo", Image.fromarray(frame)), (caption, model.picture(out))]).save(f"{to}.jpg")
+        print(f"{to}.jpg  {took:.0f} ms")
