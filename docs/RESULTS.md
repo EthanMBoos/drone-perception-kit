@@ -101,8 +101,9 @@ kit sim score runs/sim/park --relative
 ```
 
 Depth Anything V2 Small, relative, as downloaded, against the simulator's true
-depth, shape only: 2.5% median and 6.7% worst over the 72 of 79 frames that are
-mostly on the mesh.
+depth, shape only, over the 72 of 79 frames that are mostly on the mesh: 2.5%
+median and 6.7% worst on one build of the park, and 2.6% and 11.1% on a second.
+The reconstruction does not come out the same twice, so the worst frame moves.
 
 The 3D model is sharp from about 15 m up and smeared below that.
 
