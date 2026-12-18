@@ -17,7 +17,7 @@ case "${QUALITY:-medium}" in
 esac
 options+=(--gcp /datasets/code/gcp_list.txt --min-num-features 10000 --sfm-algorithm incremental
     --use-3dmesh --3d-tiles --orthophoto-resolution 3 --max-concurrency "$(getconf _NPROCESSORS_ONLN)")
-if command -v docker >/dev/null; then
+if docker info >/dev/null 2>&1; then
     docker run --rm -v "$odm:/datasets/code" opendronemap/odm --project-path /datasets code "${options[@]}"
 else
     image="$(dirname "$odm")/odm.sif"
