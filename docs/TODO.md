@@ -1,12 +1,19 @@
 # TODO
 
-- Learn distances in meters from a depth model. This is next.
-- Save and export the model `kit train depth` trains. It is thrown away now.
-- Score a simulator run for depth against the true depth.
-- More scenes. Try the OpenDroneMap sample photo sets first, then AerialMetric's scenes.
+Depth in meters, in order:
+
+- Run a lens-aware depth model (UniDepth, MoGe-2, Depth Pro) as downloaded on simulator frames. This is the number to beat.
+- Score a simulator run for depth in meters, with nothing fitted to the true depth.
+- Rebuild more scenes. OpenDroneMap sample photo sets first, then AerialMetric's scenes.
+- Render training frames from those scenes in the simulator at 10 to 40 m, with the lens saved per frame.
+- Train depth on those frames. Test on a scene it never saw.
+- Save and export the trained depth model. `kit train depth` throws it away now.
+- If it is still off, give the model the drone's altitude.
+
+Then:
+
 - Check the rebuilt Graz scene against the laser scans that come in its download.
-- Get scale from the drone's altitude, or from a second camera.
-- Try a depth model that is given the camera's focal length (MoGe-2, UniDepth).
+- One DINOv2 with a label layer and a depth layer, in place of two models.
 - Test segmentation on a place the model was not trained on.
 - True labels in the simulator. Needs scenes built from separate objects, which it cannot load.
 - Score the exported model file. Only the PyTorch model has been scored.
