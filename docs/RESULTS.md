@@ -73,12 +73,4 @@ still leaves it about a third off on a new scene, and 20 epochs do little better
 The other Depth Anything V2 models, which the simulator runs use, give no meters at all:
 only what is nearer than what.
 
-## Not done
-
-- Distances from a depth model. This is next.
-- Saving a trained depth model. `kit train depth` scores it and throws it away.
-- Any score in the simulator, for depth or for labels.
-- A depth model that is given the camera's focal length (MoGe-2, UniDepth). Resizing every
-  photo to one shape throws the focal length away.
-- Scale from somewhere else: the drone's altitude, or a second camera.
-- A segmentation test on a place the model was not trained on.
+What is not done: [TODO.md](../TODO.md).
