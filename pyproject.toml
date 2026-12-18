@@ -6,14 +6,13 @@ readme = "README.md"
 requires-python = "==3.12.*"
 dependencies = [
     "torch>=2.6",
-    "torchvision",
     "transformers>=4.50",
     "huggingface-hub",
     "numpy",
     "onnx",
     "onnxruntime",
     "pillow",
-    "scipy",
+    "scipy",  # trimesh needs it to save a textured mesh
     "trimesh",
 ]
 

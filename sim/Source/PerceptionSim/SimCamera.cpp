@@ -1,9 +1,6 @@
 #include "SimCamera.h"
 
-#include <algorithm>
-#include <cmath>
 #include <cstdint>
-#include <numbers>
 #include <optional>
 #include <span>
 #include <sstream>
@@ -12,35 +9,27 @@
 #include "Camera/CameraComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Engine/TextureRenderTarget2D.h"
-#include "GameFramework/PlayerController.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "World.h"
 
 // Commands, one per line, with numbers separated by spaces:
 //
-//   origin LONGITUDE LATITUDE HEIGHT
-//   sun SOLAR_TIME MONTH DAY
-//   tileset URL EAST NORTH UP TURN SCREEN_SPACE_ERROR
-//   ion ASSET SCREEN_SPACE_ERROR
+//   scene URL                              a mesh saved as a 3D Tiles tileset
 //   test_scene
 //   camera WIDTH HEIGHT FOV LIT EXPOSURE
-//   manual SPEED
-//   frame [EAST NORTH UP HEADING PITCH]     without a pose: from where the camera is
+//   frame EAST NORTH UP HEADING PITCH
 //   quit
 //
 // The answer is "ok", or "error" and the line. The answer to "frame" is
-// "frame WIDTH HEIGHT EAST NORTH UP HEADING PITCH", then WIDTH * HEIGHT * 3 bytes of
-// RGB and WIDTH * HEIGHT float32 depths in meters, row by row.
+// "frame WIDTH HEIGHT", then WIDTH * HEIGHT * 3 bytes of RGB and WIDTH * HEIGHT float32
+// depths in meters, row by row.
 
 namespace {
 
-constexpr double kCentimeters = 100.0;
 constexpr int kTicksAfterMove = 3;
-constexpr int kTicksAfterNewWorld = 60;        // textures take a while to reach the graphics card
-constexpr double kLongestWaitForTiles = 60.0;  // seconds
-constexpr double kTurnRate = 60.0;             // degrees per second, by hand
-constexpr double kStickDeadZone = 0.15;
+constexpr int kTicksAfterNewScene = 60;        // textures take a while to reach the graphics card
+constexpr double kLongestWaitForScene = 60.0;  // seconds
 
 }  // namespace
 
@@ -63,17 +52,16 @@ ASimCamera::ASimCamera() {
 
 void ASimCamera::BeginPlay() {
   Super::BeginPlay();
+  sim::SetUp(*GetWorld());
   SetCamera(1008, 672, 73.7, true, 14.5);
-  MoveTo(pose_);
+  MoveTo(sim::Pose{});
 
   int32 port = 5757;
   FParse::Value(FCommandLine::Get(), TEXT("SimPort="), port);
   link_ = sim::Link::Connect("127.0.0.1", port);
   if (link_ == nullptr) {
-    UE_LOG(LogTemp, Display, TEXT("PerceptionSim: no Python on port %d. Flying by hand."), port);
-    sim::SetSun(*GetWorld(), 13.0, 6, 21, 0.0);
-    sim::AddTestScene(*GetWorld());
-    manual_ = true;
+    UE_LOG(LogTemp, Error, TEXT("PerceptionSim: no `kit sim` is waiting on port %d."), port);
+    FPlatformMisc::RequestExit(false);
   }
 }
 
@@ -112,110 +100,58 @@ void ASimCamera::SetCamera(int width, int height, double fov, bool lit, double e
 }
 
 void ASimCamera::MoveTo(const sim::Pose& pose) {
-  pose_ = pose;
   // Unreal's x is east and y is south. Yaw 0 looks east and turns clockwise seen from above.
-  SetActorLocationAndRotation(FVector(pose.east, -pose.north, pose.up) * kCentimeters,
+  SetActorLocationAndRotation(FVector(pose.east, -pose.north, pose.up) * sim::kCentimetersPerMeter,
                               FRotator(pose.pitch, pose.heading - 90.0, 0.0));
   ticks_since_move_ = 0;
   seconds_since_move_ = 0;
 }
 
-void ASimCamera::Fly(double seconds) {
-  const APlayerController* player = Cast<APlayerController>(GetController());
-  if (player == nullptr) {
-    return;
-  }
-  const auto keys = [player](const FKey& plus, const FKey& minus) {
-    return static_cast<double>(player->IsInputKeyDown(plus)) -
-           static_cast<double>(player->IsInputKeyDown(minus));
-  };
-  const auto stick = [player](const FKey& axis) {
-    const double value = player->GetInputAnalogKeyState(axis);
-    return std::abs(value) > kStickDeadZone ? value : 0.0;
-  };
-  const double forward = keys(EKeys::W, EKeys::S) + stick(EKeys::Gamepad_LeftY);
-  const double right = keys(EKeys::D, EKeys::A) + stick(EKeys::Gamepad_LeftX);
-  const double rise = keys(EKeys::E, EKeys::Q) + stick(EKeys::Gamepad_RightTriggerAxis) -
-                      stick(EKeys::Gamepad_LeftTriggerAxis);
-  const double turn = keys(EKeys::Right, EKeys::Left) + stick(EKeys::Gamepad_RightX);
-  const double tilt = keys(EKeys::Up, EKeys::Down) + stick(EKeys::Gamepad_RightY);
-  if (forward == 0 && right == 0 && rise == 0 && turn == 0 && tilt == 0) {
-    return;
-  }
-  const double step = manual_speed_ * seconds;
-  const double heading = pose_.heading * std::numbers::pi / 180.0;
-  sim::Pose next = pose_;
-  next.east += (forward * std::sin(heading) + right * std::cos(heading)) * step;
-  next.north += (forward * std::cos(heading) - right * std::sin(heading)) * step;
-  next.up += rise * step;
-  next.heading += turn * kTurnRate * seconds;
-  next.pitch = std::clamp(pose_.pitch + tilt * kTurnRate * seconds, -90.0, 30.0);
-  MoveTo(next);
-}
-
-bool ASimCamera::Handle(const std::string& line) {
+ASimCamera::Reply ASimCamera::Handle(const std::string& line) {
   UWorld& world = *GetWorld();
   std::istringstream words(line);
   std::string command;
   words >> command;
 
-  if (command == "origin") {
-    double latitude = 0, height = 0;
-    if (!(words >> longitude_ >> latitude >> height)) return false;
-    sim::SetOrigin(world, longitude_, latitude, height);
-  } else if (command == "sun") {
-    double solar_time = 0;
-    int month = 0, day = 0;
-    if (!(words >> solar_time >> month >> day)) return false;
-    sim::SetSun(world, solar_time, month, day, longitude_);
-  } else if (command == "tileset") {
-    sim::Tileset tiles;
-    if (!(words >> tiles.url >> tiles.east >> tiles.north >> tiles.up >> tiles.turn >>
-          tiles.screen_space_error)) {
-      return false;
+  if (command == "scene") {
+    std::string url;
+    if (!(words >> url)) {
+      return Reply::kNotUnderstood;
     }
-    sim::AddTileset(world, tiles);
-    ticks_to_settle_ = kTicksAfterNewWorld;
-  } else if (command == "ion") {
-    sim::Tileset tiles;
-    if (!(words >> tiles.ion_asset >> tiles.screen_space_error)) return false;
-    sim::AddTileset(world, tiles);
-    ticks_to_settle_ = kTicksAfterNewWorld;
+    sim::AddScene(world, url);
+    ticks_to_settle_ = kTicksAfterNewScene;
   } else if (command == "test_scene") {
     sim::AddTestScene(world);
   } else if (command == "camera") {
-    int width = 0, height = 0;
-    double fov = 0, exposure = 0;
+    int width = 0;
+    int height = 0;
+    double fov = 0;
     bool lit = true;
-    if (!(words >> width >> height >> fov >> lit >> exposure)) return false;
+    double exposure = 0;
+    if (!(words >> width >> height >> fov >> lit >> exposure)) {
+      return Reply::kNotUnderstood;
+    }
     SetCamera(width, height, fov, lit, exposure);
-  } else if (command == "manual") {
-    if (!(words >> manual_speed_)) return false;
-    manual_ = true;
   } else if (command == "frame") {
     sim::Pose pose;
-    if (words >> pose.east >> pose.north >> pose.up >> pose.heading >> pose.pitch) {
-      MoveTo(pose);
+    if (!(words >> pose.east >> pose.north >> pose.up >> pose.heading >> pose.pitch)) {
+      return Reply::kNotUnderstood;
     }
-    frame_wanted_ = true;
-    return true;  // the answer is the frame, sent once the picture has settled
+    MoveTo(pose);
+    return Reply::kFrameWhenSettled;
   } else if (command == "quit") {
     FPlatformMisc::RequestExit(false);
   } else {
-    return false;
+    return Reply::kNotUnderstood;
   }
-  link_->Send("ok\n");
-  return true;
+  return Reply::kOk;
 }
 
 bool ASimCamera::Settled() const {
-  if (manual_) {
-    return true;
-  }
   if (ticks_since_move_ < ticks_to_settle_) {
     return false;
   }
-  return sim::TilesLoaded(*GetWorld()) || seconds_since_move_ > kLongestWaitForTiles;
+  return sim::SceneLoaded(*GetWorld()) || seconds_since_move_ > kLongestWaitForScene;
 }
 
 bool ASimCamera::SendFrame() {
@@ -238,11 +174,10 @@ bool ASimCamera::SendFrame() {
   std::vector<float> meters;
   meters.reserve(centimeters.Num());
   for (const FLinearColor& depth : centimeters) {
-    meters.push_back(depth.R / static_cast<float>(kCentimeters));
+    meters.push_back(depth.R / static_cast<float>(sim::kCentimetersPerMeter));
   }
   std::ostringstream header;
-  header << "frame " << width_ << ' ' << height_ << ' ' << pose_.east << ' ' << pose_.north << ' '
-         << pose_.up << ' ' << pose_.heading << ' ' << pose_.pitch << '\n';
+  header << "frame " << width_ << ' ' << height_ << '\n';
   return link_->Send(header.str()) && link_->Send(std::as_bytes(std::span(rgb))) &&
          link_->Send(std::as_bytes(std::span(meters)));
 }
@@ -251,9 +186,6 @@ void ASimCamera::Tick(float seconds) {
   Super::Tick(seconds);
   ++ticks_since_move_;
   seconds_since_move_ += seconds;
-  if (manual_) {
-    Fly(seconds);
-  }
   if (link_ == nullptr) {
     return;
   }
@@ -263,8 +195,16 @@ void ASimCamera::Tick(float seconds) {
     if (!line) {
       break;
     }
-    if (!Handle(*line)) {
-      link_->Send("error " + *line + "\n");
+    switch (Handle(*line)) {
+      case Reply::kOk:
+        link_->Send("ok\n");
+        break;
+      case Reply::kFrameWhenSettled:
+        frame_wanted_ = true;
+        break;
+      case Reply::kNotUnderstood:
+        link_->Send("error " + *line + "\n");
+        break;
     }
   }
   if (frame_wanted_ && Settled()) {

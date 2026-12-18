@@ -26,12 +26,8 @@ struct Pose {
 
 }  // namespace sim
 
-// A camera with no body and no physics, driven by Python over a Link.
-//
-// It does what each command says and nothing else: Python decides where the camera goes.
-// With no Python process, it shows the test scene and flies by hand:
-// W S A D move, E Q go up and down, the arrow keys turn and tilt. On a gamepad the left
-// stick moves, the right stick turns and tilts, and the triggers go up and down.
+// A camera with no body and no physics, driven by Python over a Link. It does what each
+// command says and nothing else: Python decides where the camera goes.
 UCLASS()
 class ASimCamera : public APawn {
   GENERATED_BODY()
@@ -42,11 +38,12 @@ class ASimCamera : public APawn {
   void Tick(float seconds) override;
 
  private:
-  // Carries out one command line. Returns false if the line is not understood.
-  bool Handle(const std::string& line);
+  enum class Reply { kOk, kFrameWhenSettled, kNotUnderstood };
+
+  // Carries out one command line.
+  Reply Handle(const std::string& line);
   void SetCamera(int width, int height, double fov, bool lit, double exposure);
   void MoveTo(const sim::Pose& pose);
-  void Fly(double seconds);
   // True when the picture at this pose is ready to be taken.
   bool Settled() const;
   bool SendFrame();
@@ -63,12 +60,8 @@ class ASimCamera : public APawn {
   TObjectPtr<UTextureRenderTarget2D> depth_target_;
 
   std::unique_ptr<sim::Link> link_;
-  sim::Pose pose_;
-  double longitude_ = 0;
   int width_ = 0;
   int height_ = 0;
-  bool manual_ = false;
-  double manual_speed_ = 10;   // meters per second
   bool frame_wanted_ = false;  // Python has asked for a frame that is not sent yet
   int ticks_to_settle_ = 60;   // ticks to wait after a move before taking a picture
   int ticks_since_move_ = 0;

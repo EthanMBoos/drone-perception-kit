@@ -4,8 +4,7 @@
 #   scripts/sim.sh build
 #   scripts/sim.sh run [-RenderOffscreen] [other Unreal flags]
 #
-# `kit sim` starts it this way itself. Run by hand, with no Python, it shows the
-# test scene to fly around.
+# `kit sim` starts it this way itself, and it quits if no `kit sim` is waiting for it.
 #
 # UNREAL_ENGINE names the engine folder if it is not in the usual place.
 set -euo pipefail
@@ -19,8 +18,6 @@ case "$(uname -s)" in
     *) echo "On Windows, open sim/PerceptionSim.uproject in the editor."; exit 1 ;;
 esac
 # A Cesium ion token, for tilesets that come from ion, is read from here if not already set.
-token="$HOME/.config/cesium-ion-token"
-[ -n "${CESIUM_ION_TOKEN:-}" ] || { [ -s "$token" ] && export CESIUM_ION_TOKEN="$(tr -d '[:space:]' < "$token")"; } || true
 case "${1:-}" in
     build) "$engine/Engine/Build/BatchFiles/$os/Build.sh" PerceptionSimEditor "$os" Development -project="$project" ;;
     run)   shift

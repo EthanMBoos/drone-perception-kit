@@ -21,25 +21,6 @@ Wait for a job to finish before queuing the step that needs it. `squeue --me` sh
 `PD` for waiting and `R` for running. `gpu` takes a card name first, as in
 `scripts/pace.sh gpu h100 uv run ...`.
 
-`cpu` jobs get 8 cores, 64 GB and 4 hours. A big one, such as the detailed park
-model, asks for more:
-
-```bash
-scripts/pace.sh cpu uv run kit fetch graz_survey
-scripts/pace.sh cpu uv run kit park photos --every 2 --from-photo 0 --width 6000
-CPUS=24 MEM=180G HOURS=12 scripts/pace.sh cpu uv run kit park mesh --quality high
-scripts/pace.sh cpu uv run kit park tiles
-```
-
-The simulator runs on a laptop, so the tileset is then copied there, from the
-laptop:
-
-```bash
-rsync -a YOUR_USERNAME@login-ice.pace.gatech.edu:scratch/drone-perception-kit/data/graz_survey/tiles/ data/graz_survey/tiles/
-```
-
-The detailed model has not been finished or looked at yet.
-
 ## Storage
 
 Home on ICE is 30 GB, so the clone goes in home and everything large in scratch.
@@ -59,8 +40,7 @@ downloaded again. A result that matters belongs in `docs/RESULTS.md`.
 
 ## Cards
 
-All on partition `ice-gpu`, from `sinfo` on 2026-12-18. `scripts/pace.sh cards`
-prints what is free.
+All on partition `ice-gpu`, from `sinfo`.
 
 | Name | Card | Memory |
 |---|---|---|

@@ -1,11 +1,11 @@
 """Drive the simulator in sim/ and run the models on what it sees. Needs no PyTorch.
 
-kit sim sim/runs/example.json --out runs/sim/try \\
+kit sim sim/routes/example.json --out runs/sim/try \\
     --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 
-This starts the Unreal app, tells it what world to load, then asks for one frame at a
+This starts the Unreal app, tells it what scene to load, then asks for one frame at a
 time: go to this pose, send the color image and the true depth. Unreal only renders. The
-run file, the route and the choice of the next pose are all here, so a policy that steers
+route file and the choice of the next pose are all here, so a policy that steers
 the camera is a change to the loop at the bottom of this file.
 
 Each frame leaves NNNN_color.jpg and NNNN_depth.npy (true meters, sky as infinity) and,
@@ -63,40 +63,27 @@ class Sim:
             raise ValueError("the simulator did not understand: " + " ".join(answer[1:]))
         return answer
 
-    def world(self, world: dict, folder: Path) -> None:
-        """Load the "world" part of a run file. Paths to tilesets are taken from `folder`."""
-        self.ask("origin", *world.get("origin", [0, 0, 0]))
-        self.ask("sun", world.get("solar_time", 13.0), world.get("month", 6), world.get("day", 21))
-        coarse = world.get("screen_space_error", 8.0)
-        for tiles in world.get("tilesets", []):
-            if "ion_asset" in tiles:
-                self.ask("ion", tiles["ion_asset"], coarse)
-                continue
-            url = tiles["url"]
-            if "://" not in url:
-                if not (folder / url).exists():
-                    raise SystemExit(f"{(folder / url).resolve()} is missing. For the park: kit park build")
-                url = (folder / url).resolve().as_uri()
-            self.ask("tileset", url, *tiles.get("shift", [0, 0, 0]), tiles.get("turn", 0), coarse)
-        if world.get("test_scene", not world.get("tilesets")):
+    def scene(self, tileset: Path | None) -> None:
+        """Load a mesh saved as a 3D Tiles tileset, or with none the test yard of boxes."""
+        if tileset is None:
             self.ask("test_scene")
+        elif not tileset.exists():
+            raise SystemExit(f"{tileset} is missing. For the park: kit park")
+        else:
+            self.ask("scene", tileset.resolve().as_uri())
 
     def camera(self, camera: dict) -> None:
         lit = int(camera.get("lit", True))
         size = camera.get("width", 1008), camera.get("height", 672)
         self.ask("camera", *size, camera.get("fov", 73.7), lit, camera.get("exposure", 14.5))
 
-    def manual(self, speed: float) -> None:
-        """Let the person at the keyboard or gamepad fly. frame() then needs no pose."""
-        self.ask("manual", speed)
-
-    def frame(self, pose: Pose | None = None) -> tuple[Pose, np.ndarray, np.ndarray]:
-        """Go to `pose`, or stay put, and return where the camera is, the color and the depth."""
-        _, columns, rows, *where = self.ask("frame", *(pose or []))
+    def frame(self, pose: Pose) -> tuple[np.ndarray, np.ndarray]:
+        """Go to `pose` and return the color image and the true depth in meters from there."""
+        _, columns, rows = self.ask("frame", *pose)
         rows, columns = int(rows), int(columns)
         color = np.frombuffer(self.stream.read(rows * columns * 3), np.uint8).reshape(rows, columns, 3)
         depth = np.frombuffer(self.stream.read(rows * columns * 4), np.float32).reshape(rows, columns)
-        return [float(w) for w in where], color, depth
+        return color, depth
 
     def close(self) -> None:
         try:
@@ -135,7 +122,7 @@ def stops(route: dict) -> Iterator[Pose]:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("run", type=Path, help="a run file, such as sim/runs/example.json")
+    p.add_argument("run", type=Path, help="a route file, such as sim/routes/example.json")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--labels", help="an exported segmentation model")
     p.add_argument("--depth", help="an exported depth model")
@@ -145,12 +132,7 @@ def main(argv: list[str] | None = None) -> None:
     a = p.parse_args(argv)
 
     run = json.loads(a.run.read_text())
-    route = run.get("route", {"poses": [[0, 0, 30, 0, -90]]})
-    manual = route.get("manual", False)
-    # Google's and Cesium ion's terms allow looking, and bar running models and saving pictures.
-    look_only = any("ion_asset" in tiles for tiles in run.get("world", {}).get("tilesets", []))
-    if look_only and (a.labels or a.depth):
-        raise SystemExit("This run uses Cesium ion tiles, whose terms bar running a model on them.")
+    route = run["route"]
     models = {}
     if a.labels or a.depth:
         from perception_kit.model.predict import Model
@@ -158,21 +140,14 @@ def main(argv: list[str] | None = None) -> None:
         models = {k: Model(v) for k, v in (("labels", a.labels), ("guess", a.depth)) if v}
     a.out.mkdir(parents=True, exist_ok=True)
 
-    sim = Sim(a.port, window=a.window or manual, log=a.out / "unreal.log")
+    sim = Sim(a.port, window=a.window, log=a.out / "unreal.log")
     count = 0
     try:
-        sim.world(run.get("world", {}), a.run.parent)
+        sim.scene(a.run.parent / run["scene"] if "scene" in run else None)
         sim.camera(run.get("camera", {}))
-        if manual:
-            sim.frame(route["poses"][0])
-            sim.manual(route.get("speed", 10.0))
-        # By hand there is no list of poses: keep asking for the view from wherever the camera is.
-        targets = iter(lambda: None, 0) if manual else stops(route)
         with open(a.out / "frames.jsonl", "w") as log:
-            for target in targets:
-                pose, color, depth = sim.frame(target)
-                if look_only:
-                    continue
+            for pose in stops(route):
+                color, depth = sim.frame(pose)
                 name = f"{count:04d}"
                 Image.fromarray(color).save(a.out / f"{name}_color.jpg", quality=95)
                 # Sky comes back as a huge number. Store it as infinity.
@@ -193,8 +168,7 @@ def main(argv: list[str] | None = None) -> None:
                 if a.frames and count >= a.frames:
                     break
     except (ConnectionError, TimeoutError):
-        if not manual:  # by hand, closing the window is how a run ends
-            raise SystemExit(f"The simulator stopped answering. See {a.out / 'unreal.log'}.") from None
+        raise SystemExit(f"The simulator stopped answering. See {a.out / 'unreal.log'}.") from None
     finally:
         sim.close()  # also when a model fails, so that Unreal is not left running
-    print("Nothing is saved from Cesium ion tiles." if look_only else f"{count} frames in {a.out}")
+    print(f"{count} frames in {a.out}")

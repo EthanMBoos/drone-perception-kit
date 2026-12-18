@@ -1,0 +1,14 @@
+{
+  "scene": "../../data/graz_survey/tiles/tileset.json",
+  "camera": {"width": 1008, "height": 672, "fov": 73.7, "lit": false},
+  "route": {
+    "speed": 4.0,
+    "rate": 1.0,
+    "poses": [
+      [-40, -45, 40, 45, -90],
+      [35, 40, 40, 45, -90],
+      [35, -45, 25, 315, -45],
+      [-40, 40, 25, 315, -45]
+    ]
+  }
+}

@@ -1,7 +1,6 @@
 #include "World.h"
 
 #include <array>
-#include <cmath>
 
 #include "Cesium3DTileset.h"
 #include "CesiumGeoreference.h"
@@ -15,8 +14,6 @@
 
 namespace sim {
 namespace {
-
-constexpr double kCentimeters = 100.0;
 
 struct Shape {
   bool ball;
@@ -37,36 +34,20 @@ const std::array<Shape, 7> kTestScene = {{
 
 }  // namespace
 
-void SetOrigin(UWorld& world, double longitude, double latitude, double height) {
+void SetUp(UWorld& world) {
   ACesiumGeoreference::GetDefaultGeoreference(&world)->SetOriginLongitudeLatitudeHeight(
-      FVector(longitude, latitude, height));
-}
-
-void SetSun(UWorld& world, double solar_time, int month, int day, double longitude) {
-  TActorIterator<ACesiumSunSky> existing(&world);
-  ACesiumSunSky* sky = existing ? *existing : world.SpawnActor<ACesiumSunSky>();
-  sky->SolarTime = solar_time;
-  sky->Month = month;
-  sky->Day = day;
-  sky->TimeZone = std::round(longitude / 15.0);
+      FVector::ZeroVector);
+  ACesiumSunSky* sky = world.SpawnActor<ACesiumSunSky>();
+  sky->SolarTime = 13.0;
+  sky->TimeZone = 0.0;
   sky->UpdateSun();
 }
 
-void AddTileset(UWorld& world, const Tileset& tileset) {
+void AddScene(UWorld& world, const std::string& tileset_url) {
   ACesium3DTileset* tiles = world.SpawnActor<ACesium3DTileset>();
   tiles->SetCreatePhysicsMeshes(false);
-  tiles->SetMaximumScreenSpaceError(tileset.screen_space_error);
-  tiles->SetActorLocationAndRotation(
-      FVector(tileset.east, -tileset.north, tileset.up) * kCentimeters,
-      FRotator(0.0, tileset.turn, 0.0));
-  if (tileset.ion_asset != 0) {
-    tiles->SetTilesetSource(ETilesetSource::FromCesiumIon);
-    tiles->SetIonAssetID(tileset.ion_asset);
-    tiles->SetIonAccessToken(FPlatformMisc::GetEnvironmentVariable(TEXT("CESIUM_ION_TOKEN")));
-  } else {
-    tiles->SetTilesetSource(ETilesetSource::FromUrl);
-    tiles->SetUrl(UTF8_TO_TCHAR(tileset.url.c_str()));
-  }
+  tiles->SetTilesetSource(ETilesetSource::FromUrl);
+  tiles->SetUrl(UTF8_TO_TCHAR(tileset_url.c_str()));
 }
 
 void AddTestScene(UWorld& world) {
@@ -77,7 +58,7 @@ void AddTestScene(UWorld& world) {
   for (const Shape& shape : kTestScene) {
     const FVector center(shape.center.X, -shape.center.Y, shape.center.Z);
     AStaticMeshActor* actor =
-        world.SpawnActor<AStaticMeshActor>(center * kCentimeters, FRotator::ZeroRotator);
+        world.SpawnActor<AStaticMeshActor>(center * kCentimetersPerMeter, FRotator::ZeroRotator);
     UStaticMeshComponent* mesh = actor->GetStaticMeshComponent();
     actor->SetMobility(EComponentMobility::Movable);
     mesh->SetStaticMesh(shape.ball ? ball : cube);
@@ -88,7 +69,7 @@ void AddTestScene(UWorld& world) {
   }
 }
 
-bool TilesLoaded(UWorld& world) {
+bool SceneLoaded(UWorld& world) {
   for (TActorIterator<ACesium3DTileset> tiles(&world); tiles; ++tiles) {
     if (tiles->GetLoadProgress() < 100.0f) {
       return false;

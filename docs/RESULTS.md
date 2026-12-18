@@ -88,28 +88,22 @@ Not tried: a model that is given the camera's focal length (MoGe-2, UniDepth),
 which may do better in meters. Resizing every photo to one shape throws the
 focal length away.
 
-## Both models in the simulator, on the reconstructed park
+## Depth in the simulator, on the reconstructed park
 
 The park is a 3D model built from 245 of the Graz survey photos (240 were
-placed, at about 0.84 cm per pixel). It is the same park as the labeled photos,
-so this is not a new place for the segmentation model. It is a new place for the
-depth model. Run on a laptop CPU.
+placed, at about 0.84 cm per pixel). The route in `sim/routes/park.json` flies
+it at 25 to 40 m, half looking down and half slanted. Run on a laptop CPU.
+
+```bash
+kit park
+kit sim sim/routes/park.json --out runs/sim/park --depth runs/depth-small
+kit sim score runs/sim/park --relative
+```
 
 Depth Anything V2 Small, relative, as downloaded, against the simulator's true
-depth, shape only. The first row is what `kit sim score` gives for a run
-of `sim/runs/park.json`. The single views were measured by hand.
+depth, shape only: 2.5% median and 6.7% worst over the 72 of 79 frames that are
+mostly on the mesh.
 
-| View | AbsRel, shape only |
-|---|---|
-| A route at 25 to 40 m, half looking down and half slanted, the 56 of 79 frames that are mostly on the mesh | 2.7% median, 6.4% worst |
-| 60 m, looking down | 1.7% |
-| 30 m, looking down | 1.9% |
-| 20 m, slanted | 3.0% |
-| 8 m, slanted | 18.3% |
+The 3D model is sharp from about 15 m up and smeared below that.
 
-The 8 m view is where the 3D model itself breaks down: it is sharp from about
-15 m up and smeared below that, so that number says more about the scene than
-about the depth model.
-
-Not scored: the labels. They look sensible, but the simulator has no true labels
-yet.
+Not scored: segmentation. The simulator has no true labels.

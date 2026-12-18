@@ -16,10 +16,7 @@ COMMANDS = {
     "predict": ("model.predict:main", LAPTOP, "run an exported model on photos"),
     "sim score": ("sim.score:main", LAPTOP, "score a run's depth guesses against the true depth"),
     "sim": ("sim.run:main", UNREAL, "fly a route in the simulator and run models on each frame"),
-    "park build": ("sim.park:build", LAPTOP, "the three steps below, in order"),
-    "park photos": ("sim.survey:main", LAPTOP, "lay out the survey photos and markers"),
-    "park mesh": ("sim.park:mesh", LAPTOP, "build a 3D model from them; needs Docker or Apptainer"),
-    "park tiles": ("sim.tiles:main", LAPTOP, "save the 3D model as a tileset for the simulator"),
+    "park": ("sim.park:main", LAPTOP, "build the Graz park as a scene for the simulator; needs Docker"),
 }
 
 NOTES = """

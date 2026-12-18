@@ -21,9 +21,9 @@ when an experiment needs it, and update this section.
   by `perception_kit.model.export`. Preprocessing is inside the ONNX file, and
   `perception_kit.model.predict` runs it without PyTorch.
 - `sim/` is an Unreal Engine 5.8 project with no levels or assets. Unreal only
-  renders: Python (`perception_kit.sim.run`) reads the run file, picks every pose
-  and runs the models, and sends Unreal one text command per line. New logic
-  goes in Python. It is a camera, not a drone simulator.
+  renders: Python (`perception_kit.sim.run`) reads the route file, picks every
+  pose and runs the models, and sends Unreal one text command per line. New
+  logic goes in Python. It is a camera, not a drone simulator.
 - C++ in `sim/` follows Google's style (`sim/.clang-format`) and uses the
   standard library wherever Unreal does not require its own types.
 - Units are meters. A depth of 0 means no measurement. The simulator's depth
@@ -32,7 +32,8 @@ when an experiment needs it, and update this section.
 
 Two things are fixed, because they are other people's terms:
 
-- Never run a model on Google or Cesium ion tiles. Their terms bar it.
+- No Google or Cesium ion tiles as a scene. Their terms bar running a model on
+  them.
 - Datasets are downloaded from their owners by `kit fetch`. None is committed
   or redistributed, nor is anything made from them, such as the park's mesh.
   All so far are licensed for non-commercial use only.
