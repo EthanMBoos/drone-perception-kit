@@ -9,8 +9,8 @@ needs.
 
 ## What runs where
 
-A laptop is enough for everything except real training. Training is a few
-minutes on one GPU and hours without one.
+A laptop is enough for everything except real training, which takes a few
+minutes on one GPU. How long it takes without one has not been measured.
 
 | Step | Laptop | GPU |
 |---|---|---|
@@ -33,7 +33,8 @@ Setup, storage and the card types are in [docs/PACE.md](docs/PACE.md).
 
 ## The steps, in order
 
-Each step needs the ones before it, except that 6 needs only 1.
+Step 3 needs step 2, and step 8 needs the models from 3 and 4 and the scene
+from 7. Steps 4, 6 and 7 need only step 1.
 
 **1. Install and check.**
 
