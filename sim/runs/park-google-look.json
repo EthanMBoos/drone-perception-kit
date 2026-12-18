@@ -1,0 +1,37 @@
+{
+  "world": {
+    "origin": [
+      15.424574,
+      47.032327,
+      397.2
+    ],
+    "solar_time": 10.0,
+    "month": 6,
+    "day": 11,
+    "screen_space_error": 2.0,
+    "tilesets": [
+      {
+        "ion_asset": 2275207
+      }
+    ]
+  },
+  "camera": {
+    "width": 1008,
+    "height": 672,
+    "fov": 73.7,
+    "lit": false
+  },
+  "route": {
+    "manual": true,
+    "speed": 15.0,
+    "poses": [
+      [
+        0,
+        -60,
+        60,
+        0,
+        -40
+      ]
+    ]
+  }
+}
