@@ -2,7 +2,10 @@
 # Build and run the simulator in sim/ with the Unreal Engine installed on this computer.
 #
 #   scripts/sim.sh build
-#   scripts/sim.sh run sim/runs/example.json [-RenderOffscreen] [other Unreal flags]
+#   scripts/sim.sh run [-RenderOffscreen] [other Unreal flags]
+#
+# perception_kit.sim starts it this way itself. Run by hand, with no Python, it shows the
+# test scene to fly around.
 #
 # UNREAL_ENGINE names the engine folder if it is not in the usual place.
 set -euo pipefail
@@ -20,7 +23,7 @@ token="$HOME/.config/cesium-ion-token"
 [ -n "${CESIUM_ION_TOKEN:-}" ] || { [ -s "$token" ] && export CESIUM_ION_TOKEN="$(tr -d '[:space:]' < "$token")"; } || true
 case "${1:-}" in
     build) "$engine/Engine/Build/BatchFiles/$os/Build.sh" PerceptionSimEditor "$os" Development -project="$project" ;;
-    run)   run="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2
-           "$editor" "$project" -game -SimRun="$run" -windowed -ResX=1008 -ResY=672 -nosplash -unattended -nosound "$@" ;;
+    run)   shift
+           "$editor" "$project" -game -windowed -ResX=1008 -ResY=672 -nosplash -unattended -nosound "$@" ;;
     *) sed -n 2,7p "$0"; exit 1 ;;
 esac

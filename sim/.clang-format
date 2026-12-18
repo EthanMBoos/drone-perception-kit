@@ -1,0 +1,4 @@
+# Google's C++ style, with a longer line. Run: clang-format -i Source/PerceptionSim/*.{h,cpp}
+BasedOnStyle: Google
+ColumnLimit: 100
+StatementMacros: [UCLASS, UPROPERTY, GENERATED_BODY]

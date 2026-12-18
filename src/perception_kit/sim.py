@@ -1,98 +1,182 @@
-"""The Python end of the simulator in sim/. Needs no PyTorch.
+"""Drive the simulator in sim/ and run the models on what it sees. Needs no PyTorch.
 
-It waits for the Unreal app, takes each frame it hands over (color and true depth),
-runs the models on it, saves everything, and answers so the camera moves on.
-
-uv run python -m perception_kit.sim --out runs/sim/try \
+uv run python -m perception_kit.sim sim/runs/example.json --out runs/sim/try \\
     --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 
-Each stop leaves NNNN_color.jpg, NNNN_depth.npy (true meters) and, with models,
-NNNN_labels.png and NNNN_guess.npy. frames.jsonl has one line per stop with the pose.
+This starts the Unreal app, tells it what world to load, then asks for one frame at a
+time: go to this pose, send the color image and the true depth. Unreal only renders. The
+run file, the route and the choice of the next pose are all here, so a policy that steers
+the camera is a change to the loop at the bottom of this file.
+
+Each frame leaves NNNN_color.jpg and NNNN_depth.npy (true meters, sky as infinity) and,
+with models, NNNN_labels.png and NNNN_guess.npy. frames.jsonl has one line per frame.
 """
 
 import argparse
 import json
+import math
 import socket
-import struct
+import subprocess
 import time
+from collections.abc import Iterator
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-
-def receive(connection: socket.socket, count: int) -> bytes:
-    parts = []
-    while count:
-        part = connection.recv(min(count, 1 << 20))
-        if not part:
-            raise ConnectionError("the simulator went away")
-        parts.append(part)
-        count -= len(part)
-    return b"".join(parts)
+REPO = Path(__file__).resolve().parents[2]
+Pose = list[float]  # east, north, up in meters from the origin, then heading and pitch in degrees
 
 
-def frames(connection: socket.socket):
-    """Yield (pose, color, depth) for each frame until the simulator closes."""
-    while True:
+class Sim:
+    """The Unreal app, as something to send commands to. See SimCamera.cpp for the commands."""
+
+    def __init__(self, port: int = 5757, window: bool = False, log: Path | None = None):
+        server = socket.create_server(("127.0.0.1", port))
+        server.settimeout(300)
+        flags = [f"-SimPort={port}"] + ([] if window else ["-RenderOffscreen"])
+        self.log = open(log, "w") if log else subprocess.DEVNULL
+        script = REPO / "scripts" / "sim.sh"
+        self.app = subprocess.Popen([script, "run", *flags], stdout=self.log, stderr=subprocess.STDOUT)
         try:
-            magic = receive(connection, 4)
-        except ConnectionError:
-            return
-        if magic != b"PKF1":
-            raise ValueError(f"not a frame: {magic!r}")
-        (length,) = struct.unpack("<I", receive(connection, 4))
-        pose = json.loads(receive(connection, length))
-        rows, columns = pose["height"], pose["width"]
-        color = np.frombuffer(receive(connection, rows * columns * 3), np.uint8).reshape(rows, columns, 3)
-        depth = np.frombuffer(receive(connection, rows * columns * 4), np.float32).reshape(rows, columns)
-        yield pose, color, depth
+            self.connection, _ = server.accept()
+        except TimeoutError:
+            self.app.kill()
+            raise SystemExit(f"The simulator did not start. See {log or 'its log'}.") from None
+        self.stream = self.connection.makefile("rb")
+
+    def ask(self, *words) -> list[str]:
+        self.connection.sendall((" ".join(str(w) for w in words) + "\n").encode())
+        answer = self.stream.readline().decode().split()
+        if not answer:
+            raise ConnectionError("the simulator went away")
+        if answer[0] == "error":
+            raise ValueError("the simulator did not understand: " + " ".join(answer[1:]))
+        return answer
+
+    def world(self, world: dict, folder: Path) -> None:
+        """Load the "world" part of a run file. Paths to tilesets are taken from `folder`."""
+        self.ask("origin", *world.get("origin", [0, 0, 0]))
+        self.ask("sun", world.get("solar_time", 13.0), world.get("month", 6), world.get("day", 21))
+        coarse = world.get("screen_space_error", 8.0)
+        for tiles in world.get("tilesets", []):
+            if "ion_asset" in tiles:
+                self.ask("ion", tiles["ion_asset"], coarse)
+                continue
+            url = tiles["url"]
+            if "://" not in url:
+                url = (folder / url).resolve().as_uri()
+            self.ask("tileset", url, *tiles.get("shift", [0, 0, 0]), tiles.get("turn", 0), coarse)
+        if world.get("test_scene", not world.get("tilesets")):
+            self.ask("test_scene")
+
+    def camera(self, camera: dict) -> None:
+        lit = int(camera.get("lit", True))
+        size = camera.get("width", 1008), camera.get("height", 672)
+        self.ask("camera", *size, camera.get("fov", 73.7), lit, camera.get("exposure", 14.5))
+
+    def manual(self, speed: float) -> None:
+        """Let the person at the keyboard or gamepad fly. frame() then needs no pose."""
+        self.ask("manual", speed)
+
+    def frame(self, pose: Pose | None = None) -> tuple[Pose, np.ndarray, np.ndarray]:
+        """Go to `pose`, or stay put, and return where the camera is, the color and the depth."""
+        _, columns, rows, *where = self.ask("frame", *(pose or []))
+        rows, columns = int(rows), int(columns)
+        color = np.frombuffer(self.stream.read(rows * columns * 3), np.uint8).reshape(rows, columns, 3)
+        depth = np.frombuffer(self.stream.read(rows * columns * 4), np.float32).reshape(rows, columns)
+        return [float(w) for w in where], color, depth
+
+    def close(self) -> None:
+        try:
+            self.ask("quit")
+        except (OSError, ValueError):
+            pass
+        try:
+            self.app.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            self.app.kill()
 
 
-def answer(connection: socket.socket, message: dict) -> None:
-    data = json.dumps(message).encode()
-    connection.sendall(struct.pack("<I", len(data)) + data)
+def along(poses: list[Pose], meters: float) -> Pose:
+    """The pose `meters` along the straight lines between `poses`."""
+    for a, b in pairwise(poses):
+        leg = math.dist(a[:3], b[:3])
+        if meters <= leg or b is poses[-1]:
+            t = min(max(meters / leg, 0.0), 1.0) if leg else 1.0
+            turn = (b[3] - a[3] + 180) % 360 - 180  # the short way round
+            return [*(a[i] + (b[i] - a[i]) * t for i in range(3)), a[3] + turn * t, a[4] + (b[4] - a[4]) * t]
+        meters -= leg
+    return list(poses[0])
+
+
+def stops(route: dict) -> Iterator[Pose]:
+    """Where to take frames: at each pose, or every speed / rate meters along the route."""
+    poses = route["poses"]
+    if route.get("stops") or len(poses) == 1:
+        yield from poses
+        return
+    length = sum(math.dist(a[:3], b[:3]) for a, b in pairwise(poses))
+    step = route.get("speed", 5.0) / route.get("rate", 1.0)
+    for i in range(int(length / step + 1e-6) + 1):
+        yield along(poses, i * step)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--out", required=True)
-    p.add_argument("--port", type=int, default=5757)
+    p.add_argument("run", type=Path, help="a run file, such as sim/runs/example.json")
+    p.add_argument("--out", type=Path, required=True)
     p.add_argument("--labels", help="an exported segmentation model")
     p.add_argument("--depth", help="an exported depth model")
-    p.add_argument("--frames", type=int, default=0, help="stop the simulator after this many")
+    p.add_argument("--frames", type=int, default=0, help="stop after this many")
+    p.add_argument("--window", action="store_true", help="show the simulator's window")
+    p.add_argument("--port", type=int, default=5757)
     a = p.parse_args()
 
+    run = json.loads(a.run.read_text())
+    route = run.get("route", {"poses": [[0, 0, 30, 0, -90]]})
+    manual = route.get("manual", False)
     models = {}
     if a.labels or a.depth:
         from perception_kit.predict import Model
 
         models = {k: Model(v) for k, v in (("labels", a.labels), ("guess", a.depth)) if v}
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
-    server = socket.create_server(("127.0.0.1", a.port))
-    print(f"waiting for the simulator on port {a.port}", flush=True)
-    connection, _ = server.accept()
+    a.out.mkdir(parents=True, exist_ok=True)
+
+    sim = Sim(a.port, window=a.window or manual, log=a.out / "unreal.log")
+    sim.world(run.get("world", {}), a.run.parent)
+    sim.camera(run.get("camera", {}))
+    if manual:
+        sim.frame(route["poses"][0])
+        sim.manual(route.get("speed", 10.0))
+    # By hand there is no list of poses: keep asking for the view from wherever the camera is.
+    targets = iter(lambda: None, 0) if manual else stops(route)
     count = 0
-    with open(out / "frames.jsonl", "w") as log:
-        for pose, color, depth in frames(connection):
-            name = f"{pose['step']:04d}"
-            Image.fromarray(color).save(out / f"{name}_color.jpg", quality=95)
-            # Sky comes back as a huge number. Store it as infinity.
-            far = np.where(depth > 60000, np.inf, depth)
-            np.save(out / f"{name}_depth.npy", far.astype(np.float16))
-            start = time.time()
-            for kind, model in models.items():
-                result = model(color)
-                if kind == "labels":
-                    model.picture(result).save(out / f"{name}_labels.png")
-                else:
-                    np.save(out / f"{name}_guess.npy", result.astype(np.float16))
-            pose["model_ms"] = round(1000 * (time.time() - start))
-            log.write(json.dumps(pose) + "\n")
-            log.flush()
-            count += 1
-            # The answer is where a policy would say where to go next. For now it only
-            # says whether to carry on.
-            answer(connection, {"stop": True} if a.frames and count >= a.frames else {"ok": True})
-    print(f"{count} frames in {out}")
+    try:
+        with open(a.out / "frames.jsonl", "w") as log:
+            for target in targets:
+                pose, color, depth = sim.frame(target)
+                name = f"{count:04d}"
+                Image.fromarray(color).save(a.out / f"{name}_color.jpg", quality=95)
+                # Sky comes back as a huge number. Store it as infinity.
+                far = np.where(depth > 60000, np.inf, depth)
+                np.save(a.out / f"{name}_depth.npy", far.astype(np.float16))
+                start = time.time()
+                for kind, model in models.items():
+                    result = model(color)
+                    if kind == "labels":
+                        model.picture(result).save(a.out / f"{name}_labels.png")
+                    else:
+                        np.save(a.out / f"{name}_guess.npy", result.astype(np.float16))
+                keys = ("east", "north", "up", "heading", "pitch")
+                line = dict(zip(keys, pose, strict=True)) | {"model_ms": round(1000 * (time.time() - start))}
+                log.write(json.dumps({"step": count} | line) + "\n")
+                log.flush()
+                count += 1
+                if a.frames and count >= a.frames:
+                    break
+    except ConnectionError:
+        pass  # the window was closed
+    sim.close()
+    print(f"{count} frames in {a.out}")

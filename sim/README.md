@@ -1,9 +1,10 @@
 # sim
 
-A small Unreal Engine project: a camera with no body moves along a route over a
-place, and hands a color image and the true depth at each stop to a Python
-process, which runs the models. Unreal waits for the answer before it moves, so
-a run is repeatable and a model can later steer the camera.
+A small Unreal Engine project that only renders. A Python process tells it what
+world to load and where to put the camera, and gets back a color image and the
+true depth. The run file, the route and the choice of the next pose are all in
+Python (`src/perception_kit/sim.py`), so a model can steer the camera with no
+change to the C++.
 
 It is not a drone simulator. There is no vehicle, no physics and no flight
 controller.
@@ -37,16 +38,19 @@ Only needed to look at Google's photorealistic tiles (see Limits).
 ## Run it
 
 ```bash
-# in one terminal: the models
-uv run python -m perception_kit.sim --out runs/sim/try --labels runs/seg-dinov2-s-tune --depth runs/depth-small
-
-# in another: the camera. -RenderOffscreen runs it with no window.
-scripts/sim.sh run sim/runs/example.json -RenderOffscreen
+uv run python -m perception_kit.sim sim/runs/example.json --out runs/sim/try \
+    --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 ```
+
+That starts Unreal with no window, flies the route, runs both models on every
+frame, and saves it all. `--window` shows the view.
 
 The example needs no account and no data. It flies over a yard of colored boxes
 that the project builds itself, and is the check that the camera, the depth and
 the link to Python work on a computer.
+
+`scripts/sim.sh run` on its own, with no Python, opens the same yard to fly by
+hand.
 
 ## A real place: the park in Graz
 
@@ -59,7 +63,7 @@ uv run python -m perception_kit.fetch graz_survey      # 12.8 GB
 uv run python -m perception_kit.survey                 # lay out 245 aerial photos
 scripts/reconstruct.sh                                 # about 35 minutes on a laptop, needs Docker
 uv run python -m perception_kit.tiles                  # the mesh as a tileset
-scripts/sim.sh run sim/runs/park.json -RenderOffscreen
+uv run python -m perception_kit.sim sim/runs/park.json --out runs/sim/park
 ```
 
 The model is built on each computer. The dataset's license does not allow
@@ -71,20 +75,19 @@ with them.
 
 ## Where things are set
 
-Everything about a run is in one JSON file, like `runs/example.json`:
+Everything about a run is in one JSON file, like `runs/example.json`. Python
+reads it.
 
 | Part | What it sets |
 |---|---|
 | `world` | Where on the globe the origin is (longitude, latitude, height), which tilesets to load, and the sun |
 | `camera` | Image size, field of view, exposure. `"lit": false` shows surface color alone, which is right for a mesh made from photos: its light and shadows are already in the texture |
 | `route` | Poses as east, north, up in meters from the origin, then heading and pitch in degrees. Speed, and frames per second of travel. `"stops": true` takes one frame at each pose. `"manual": true` flies by hand |
-| `bridge` | Where the Python process listens. With no port, nothing is captured and the route just plays |
 
-A tileset is `{"url": "path/to/tileset.json"}` for a mesh on disk (a path is taken from the run file's folder), or
-`{"ion_asset": 123}` for one on Cesium ion, with the token in the
-`CESIUM_ION_TOKEN` environment variable or in `~/.config/cesium-ion-token`. A
-tileset can also take `"shift": [east, north, up]` in meters and `"turn"` in
-degrees, for a mesh whose place on the map is only roughly known.
+A tileset is `{"url": "path/to/tileset.json"}` for a mesh on disk (a path is
+taken from the run file's folder), or `{"ion_asset": 123}` for one on Cesium
+ion. A tileset can also take `"shift": [east, north, up]` in meters and
+`"turn"` in degrees, for a mesh whose place on the map is only roughly known.
 
 By hand: W S A D move, E Q go up and down, the arrow keys turn and tilt. A
 gamepad works too.
@@ -92,16 +95,20 @@ gamepad works too.
 ## The code
 
 The project has no levels and no assets. It starts in the engine's empty level
-and builds the world from the run file.
+and does what Python's commands say. A command is one line of text, such as
+`frame 10 -5 30 0 -90`. The list is at the top of `SimCamera.cpp`.
 
 | File | What it does |
 |---|---|
-| `SimConfig` | Reads the run file |
-| `SimGameMode` | Places the origin on the globe, adds the tilesets and the sun, or builds the test yard |
-| `RouteCamera` | Moves the camera, waits for tiles to load, captures color and depth |
-| `SimBridge` | Sends a frame to Python over a local socket and waits for the answer |
+| `Link` | The socket to Python: reads command lines, sends answers and image bytes |
+| `World` | Places the origin on the globe, adds tilesets and the sun, builds the test yard |
+| `SimCamera` | Carries out the commands: moves the camera, waits for tiles, captures color and depth. Also flying by hand |
+| `SimGameMode` | Makes the camera the thing Unreal spawns |
 
-`src/perception_kit/sim.py` is the Python end.
+The C++ follows Google's style, with standard library types wherever Unreal
+does not demand its own. Unreal still demands some things: the `A` and `U`
+class prefixes, the `UCLASS` macros, and pointers to engine objects, which it
+garbage collects. Format with `clang-format -i Source/PerceptionSim/*.{h,cpp}`.
 
 ## Limits
 

@@ -13,10 +13,14 @@ datasets in `docs/DATASETS.md`, and the cluster in `docs/PACE.md`.
 - A model leaves the repo as a folder with `model.onnx` and `model.json`, written
   by `perception_kit.export`. Preprocessing and the choice of class are inside
   the ONNX file. `perception_kit.predict` must keep working without PyTorch.
-- `sim/` is an Unreal Engine 5.8 project with no levels or assets: the world is
-  built in C++ from a run file. Keep it that way, and keep it a camera on a
-  route, not a drone simulator. Models run in Python (`perception_kit.sim`),
-  not inside Unreal. Never run a model on Google or Cesium ion tiles.
+- `sim/` is an Unreal Engine 5.8 project with no levels or assets. Unreal only
+  renders: Python (`perception_kit.sim`) reads the run file, picks every pose
+  and runs the models, and sends Unreal one text command per line. Put new
+  logic in Python, and keep the C++ small. Keep it a camera, not a drone
+  simulator. Never run a model on Google or Cesium ion tiles.
+- C++ in `sim/` follows Google's style (`sim/.clang-format`) and uses the
+  standard library wherever Unreal does not require its own types: descriptive
+  names, no single letters, braces on every `if` that spans lines.
 - Datasets are downloaded from their owners by `perception_kit.fetch`. None is
   committed or redistributed; most are licensed for non-commercial use only.
 - Training runs on PACE ICE, through `scripts/pace.sh`. Say what was run there
