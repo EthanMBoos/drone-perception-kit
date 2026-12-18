@@ -34,7 +34,7 @@ environment() {
 # Queue `scripts/pace.sh ARGS` as a job. SBATCH holds the job's own options.
 submit() {
     local job
-    job="$(sbatch --parsable --cpus-per-task=8 "${SBATCH[@]}" \
+    job="$(sbatch --parsable --cpus-per-task="${CPUS:-8}" "${SBATCH[@]}" \
         --chdir="$REPO" --output="$ROOT/logs/%j.log" \
         --wrap="scripts/pace.sh $(printf '%q ' "$@")")"
     job="${job%%;*}" # --parsable can print "id;cluster"
@@ -50,7 +50,8 @@ setup)
     submit install
     ;;
 cpu)
-    SBATCH=(--job-name=kit-cpu --mem=64G --time=04:00:00)
+    # CPUS=24 MEM=180G HOURS=12 scripts/pace.sh cpu ... for a big job such as a reconstruction.
+    SBATCH=(--job-name=kit-cpu --mem="${MEM:-64G}" --time="${HOURS:-4}:00:00")
     submit run "$@"
     ;;
 gpu)

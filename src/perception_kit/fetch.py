@@ -1,6 +1,7 @@
 """Download the datasets into DATA. Nothing is redistributed; each comes from its owner.
 
 uv run python -m perception_kit.fetch graz
+uv run python -m perception_kit.fetch graz_survey
 uv run python -m perception_kit.fetch aerialmetric [--scenes 19 | --all]
 """
 
@@ -13,17 +14,27 @@ from concurrent.futures import ThreadPoolExecutor
 from perception_kit import DATA
 
 # TU Graz serves the file slowly on one connection, so it is fetched in parts.
-GRAZ_URL = "https://cloud.tugraz.at/public.php/webdav/semantic_drone_dataset_semantics_v1.1.zip"
+GRAZ = "https://cloud.tugraz.at/public.php/webdav/"
+GRAZ_URL = GRAZ + "semantic_drone_dataset_semantics_v1.1.zip"
+GRAZ_SURVEY_URL = GRAZ + "drone_dataset_3d_reconstruction_v1.0.zip"
 GRAZ_SHARE = "csxYfaKmie6LyqA"  # the public share token on the dataset's page
 PART = 32 << 20
 
 
 def graz() -> None:
-    out = DATA / "graz" / "semantic_drone_dataset.zip"
+    chunked(GRAZ_URL, DATA / "graz" / "semantic_drone_dataset.zip")
+
+
+def graz_survey() -> None:
+    """1,338 overlapping photos of the same park, with ground control points, for a 3D model."""
+    chunked(GRAZ_SURVEY_URL, DATA / "graz_survey" / "survey.zip")
+
+
+def chunked(url: str, out) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     auth = base64.b64encode(f"{GRAZ_SHARE}:".encode()).decode()
     headers = {"Authorization": f"Basic {auth}", "User-Agent": "curl/8"}
-    head = urllib.request.Request(GRAZ_URL, method="HEAD", headers=headers)
+    head = urllib.request.Request(url, method="HEAD", headers=headers)
     size = int(urllib.request.urlopen(head).headers["Content-Length"])
     if out.exists() and out.stat().st_size == size:
         print(f"{out} is already here")
@@ -35,9 +46,7 @@ def graz() -> None:
         end = min(start + PART, size) - 1
         for _ in range(6):
             try:
-                request = urllib.request.Request(
-                    GRAZ_URL, headers=headers | {"Range": f"bytes={start}-{end}"}
-                )
+                request = urllib.request.Request(url, headers=headers | {"Range": f"bytes={start}-{end}"})
                 data = urllib.request.urlopen(request, timeout=120).read()
             except OSError:
                 continue
@@ -77,10 +86,12 @@ def aerialmetric(scenes: int | None) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("dataset", choices=["graz", "aerialmetric"])
+    parser.add_argument("dataset", choices=["graz", "graz_survey", "aerialmetric"])
     parser.add_argument("--scenes", type=int, default=None, help="first N scenes; default all")
     args = parser.parse_args()
     if args.dataset == "graz":
         graz()
+    elif args.dataset == "graz_survey":
+        graz_survey()
     else:
         aerialmetric(args.scenes)
