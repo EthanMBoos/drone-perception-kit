@@ -52,8 +52,10 @@ def export(net: nn.Module, kind: str, folder: Path, about: dict, width: int = WI
     import onnxruntime
 
     folder.mkdir(parents=True, exist_ok=True)
-    portable = Portable(net, kind).cpu().float().eval()
-    image = torch.rand(1, 3, height, width) * 255
+    # Traced where the model already is: some of its layers cannot be moved once built on a GPU.
+    where = next(net.parameters()).device if list(net.parameters()) else "cpu"
+    portable = Portable(net, kind).to(where).float().eval()
+    image = (torch.rand(1, 3, height, width) * 255).to(where)
     torch.onnx.export(
         portable,
         (image,),
@@ -64,8 +66,9 @@ def export(net: nn.Module, kind: str, folder: Path, about: dict, width: int = WI
         dynamo=False,
     )
     with torch.no_grad():
-        expected = portable(image).numpy()
-    got = onnxruntime.InferenceSession(folder / "model.onnx").run(None, {"image": image.numpy()})[0]
+        expected = portable(image).cpu().numpy()
+    session = onnxruntime.InferenceSession(folder / "model.onnx", providers=["CPUExecutionProvider"])
+    got = session.run(None, {"image": image.cpu().numpy()})[0]
     if kind == "labels":
         match = float((got == expected).mean())
     else:
