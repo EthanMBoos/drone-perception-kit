@@ -1,0 +1,27 @@
+# AGENTS.md
+
+Research code that changes quickly. This phase tries many models and datasets to
+find the ones worth building on. What was measured is in `docs/RESULTS.md`, the
+datasets in `docs/DATASETS.md`, and the cluster in `docs/PACE.md`.
+
+## Code
+
+- Write the simple, direct version. No abstractions, options or tests for needs
+  that do not exist yet.
+- Every experiment is one command that writes `runs/NAME/result.json`. Small
+  settings of the same command must run on a laptop as a gut check.
+- Datasets are downloaded from their owners by `perception_kit.fetch`. None is
+  committed or redistributed; most are licensed for non-commercial use only.
+- Training runs on PACE ICE, through `scripts/pace.sh`. Say what was run there
+  and what was not.
+- Units are meters. A depth of 0 means no measurement.
+- Before committing: `uv run ruff check . && uv run ruff format . && uv run pytest`.
+
+## Writing
+
+- Plain, full sentences, claim first and then the reason. American spelling, no
+  "we".
+- State each fact once, in one place. Keep the README to what this is and the
+  commands in daily use.
+- Give measurements, not adjectives, and mark what is untried.
+- No dated history of runs. `docs/RESULTS.md` says what holds now.

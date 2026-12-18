@@ -1,0 +1,19 @@
+"""Depth estimation and semantic segmentation for drones."""
+
+import os
+from pathlib import Path
+
+import torch
+
+# Datasets and prepared arrays. On PACE this is in scratch; see scripts/pace.sh.
+DATA = Path(os.environ.get("PERCEPTION_KIT_DATA", "data"))
+# One folder per run, each with a result.json.
+RUNS = Path(os.environ.get("PERCEPTION_KIT_RUNS", "runs"))
+
+
+def device() -> str:
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
