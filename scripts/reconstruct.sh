@@ -18,7 +18,7 @@ case "${QUALITY:-medium}" in
     *)    options=(--feature-quality medium --pc-quality medium --mesh-octree-depth 11 --mesh-size 600000) ;;
 esac
 options+=(--gcp /datasets/code/gcp_list.txt --min-num-features 10000 --sfm-algorithm incremental
-    --use-3dmesh --orthophoto-resolution 3 --max-concurrency "$(getconf _NPROCESSORS_ONLN)")
+    --use-3dmesh --orthophoto-resolution 3 --max-concurrency "${SLURM_CPUS_PER_TASK:-$(getconf _NPROCESSORS_ONLN)}")
 if docker info >/dev/null 2>&1; then
     docker run --rm -v "$odm:/datasets/code" opendronemap/odm --project-path /datasets code "${options[@]}"
 else

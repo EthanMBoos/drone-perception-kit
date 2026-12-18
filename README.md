@@ -22,10 +22,9 @@ uv run kit train seg --name gut --width 768 --crop 384 --epochs 2
 ## Use a model
 
 A finished model is a folder with `model.onnx` and `model.json`. It needs no
-PyTorch and none of this repo's training code. The file takes a camera frame as
-it comes (RGB, 0 to 255) and returns a class or a depth for every pixel.
-`model.json` gives the frame size it expects, and the name and color of each
-class.
+PyTorch and none of this repo's training code. The file takes a camera frame
+(RGB, 0 to 255) at the one size given in `model.json`, and returns a class or
+a depth for every pixel. `kit predict` resizes any photo to that size.
 
 ```bash
 uv run kit export --name depth-small --model depth-anything/Depth-Anything-V2-Small-hf
@@ -55,7 +54,8 @@ Setup and the rest: [docs/PACE.md](docs/PACE.md).
 ## Simulator
 
 Optional. `sim/` is a small Unreal Engine project that flies a camera over a
-scene and hands each frame to the models, with the true depth beside it. See
+scene and hands each frame to the models, with the true depth beside it. It
+has only been run on a Mac. See
 [sim/README.md](sim/README.md).
 
 ## More

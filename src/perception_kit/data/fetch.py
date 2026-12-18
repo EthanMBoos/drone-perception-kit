@@ -7,6 +7,7 @@ kit fetch aerialmetric [--scenes 19]      the first 19 scenes; all of them witho
 
 import argparse
 import base64
+import http.client
 import os
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -39,6 +40,8 @@ def chunked(url: str, out) -> None:
     if out.exists() and out.stat().st_size == size:
         print(f"{out} is already here")
         return
+    # Written under another name until it is whole, so a download that was cut off is not kept.
+    whole, out = out, out.with_name(out.name + ".part")
     with open(out, "wb") as f:
         f.truncate(size)
 
@@ -48,7 +51,7 @@ def chunked(url: str, out) -> None:
             try:
                 request = urllib.request.Request(url, headers=headers | {"Range": f"bytes={start}-{end}"})
                 data = urllib.request.urlopen(request, timeout=120).read()
-            except OSError:
+            except (OSError, http.client.IncompleteRead):
                 continue
             if len(data) == end - start + 1:
                 fd = os.open(out, os.O_WRONLY)
@@ -59,7 +62,8 @@ def chunked(url: str, out) -> None:
 
     with ThreadPoolExecutor(16) as pool:
         list(pool.map(part, range(0, size, PART)))
-    print(f"{out}: {size / 1e9:.1f} GB")
+    out.rename(whole)
+    print(f"{whole}: {size / 1e9:.1f} GB")
 
 
 def aerialmetric(scenes: int | None) -> None:

@@ -3,6 +3,8 @@
 kit prepare aerialmetric     # writes DATA/aerialmetric/518/SCENE.npz
 """
 
+import argparse
+
 import numpy as np
 from PIL import Image
 
@@ -55,4 +57,5 @@ def load():
 
 
 def main(argv: list[str] | None = None) -> None:
+    argparse.ArgumentParser(description="prepare every downloaded scene").parse_args(argv)
     prepare()

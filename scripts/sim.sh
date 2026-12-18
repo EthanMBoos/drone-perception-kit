@@ -24,6 +24,6 @@ token="$HOME/.config/cesium-ion-token"
 case "${1:-}" in
     build) "$engine/Engine/Build/BatchFiles/$os/Build.sh" PerceptionSimEditor "$os" Development -project="$project" ;;
     run)   shift
-           "$editor" "$project" -game -windowed -ResX=1008 -ResY=672 -nosplash -unattended -nosound "$@" ;;
+           exec "$editor" "$project" -game -windowed -ResX=1008 -ResY=672 -nosplash -unattended -nosound "$@" ;;
     *) sed -n 2,7p "$0"; exit 1 ;;
 esac

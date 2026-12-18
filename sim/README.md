@@ -38,12 +38,12 @@ Only needed to look at Google's photorealistic tiles (see Limits).
 ## Run it
 
 ```bash
-uv run kit sim sim/runs/example.json --out runs/sim/try \
-    --labels runs/seg-dinov2-s-tune --depth runs/depth-small
+uv run kit sim sim/runs/example.json --out runs/sim/try
 ```
 
-That starts Unreal with no window, flies the route, runs both models on every
-frame, and saves it all. `--window` shows the view.
+That starts Unreal with no window, flies the route, and saves the color image
+and the true depth of every frame. `--window` shows the view. `--labels` and
+`--depth` each take an exported model's folder and run it on every frame.
 
 The example needs no account and no data. It flies over a yard of colored boxes
 that the project builds itself, and is the check that the camera, the depth and

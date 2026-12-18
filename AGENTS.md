@@ -26,7 +26,8 @@ when an experiment needs it, and update this section.
   goes in Python. It is a camera, not a drone simulator.
 - C++ in `sim/` follows Google's style (`sim/.clang-format`) and uses the
   standard library wherever Unreal does not require its own types.
-- Units are meters. A depth of 0 means no measurement.
+- Units are meters. A depth of 0 means no measurement. The simulator's depth
+  files mark sky as infinity.
 - Before committing: `uv run ruff check . && uv run ruff format . && uv run pytest`.
 
 Two things are fixed, because they are other people's terms:
@@ -34,7 +35,7 @@ Two things are fixed, because they are other people's terms:
 - Never run a model on Google or Cesium ion tiles. Their terms bar it.
 - Datasets are downloaded from their owners by `kit fetch`. None is committed
   or redistributed, nor is anything made from them, such as the park's mesh.
-  Most are licensed for non-commercial use only.
+  All so far are licensed for non-commercial use only.
 
 Say what was run on PACE and what was not.
 

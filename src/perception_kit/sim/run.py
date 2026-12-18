@@ -35,16 +35,23 @@ class Sim:
 
     def __init__(self, port: int = 5757, window: bool = False, log: Path | None = None):
         server = socket.create_server(("127.0.0.1", port))
-        server.settimeout(300)
+        server.settimeout(1)
         flags = [f"-SimPort={port}"] + ([] if window else ["-RenderOffscreen"])
         self.log = open(log, "w") if log else subprocess.DEVNULL
         script = REPO / "scripts" / "sim.sh"
         self.app = subprocess.Popen([script, "run", *flags], stdout=self.log, stderr=subprocess.STDOUT)
-        try:
-            self.connection, _ = server.accept()
-        except TimeoutError:
+        for _ in range(300):
+            try:
+                self.connection, _ = server.accept()
+                break
+            except TimeoutError:
+                if self.app.poll() is not None:  # it has already given up, such as when not built
+                    raise SystemExit(f"The simulator did not start. See {log or 'its log'}.") from None
+        else:
             self.app.kill()
-            raise SystemExit(f"The simulator did not start. See {log or 'its log'}.") from None
+            raise SystemExit(f"The simulator did not connect. See {log or 'its log'}.")
+        # Long enough for a city's tiles to load, and short enough to notice a hang.
+        self.connection.settimeout(300)
         self.stream = self.connection.makefile("rb")
 
     def ask(self, *words) -> list[str]:
@@ -67,6 +74,8 @@ class Sim:
                 continue
             url = tiles["url"]
             if "://" not in url:
+                if not (folder / url).exists():
+                    raise SystemExit(f"{(folder / url).resolve()} is missing. For the park: kit park build")
                 url = (folder / url).resolve().as_uri()
             self.ask("tileset", url, *tiles.get("shift", [0, 0, 0]), tiles.get("turn", 0), coarse)
         if world.get("test_scene", not world.get("tilesets")):
@@ -138,6 +147,10 @@ def main(argv: list[str] | None = None) -> None:
     run = json.loads(a.run.read_text())
     route = run.get("route", {"poses": [[0, 0, 30, 0, -90]]})
     manual = route.get("manual", False)
+    # Google's and Cesium ion's terms allow looking, and bar running models and saving pictures.
+    look_only = any("ion_asset" in tiles for tiles in run.get("world", {}).get("tilesets", []))
+    if look_only and (a.labels or a.depth):
+        raise SystemExit("This run uses Cesium ion tiles, whose terms bar running a model on them.")
     models = {}
     if a.labels or a.depth:
         from perception_kit.model.predict import Model
@@ -158,6 +171,8 @@ def main(argv: list[str] | None = None) -> None:
         with open(a.out / "frames.jsonl", "w") as log:
             for target in targets:
                 pose, color, depth = sim.frame(target)
+                if look_only:
+                    continue
                 name = f"{count:04d}"
                 Image.fromarray(color).save(a.out / f"{name}_color.jpg", quality=95)
                 # Sky comes back as a huge number. Store it as infinity.
@@ -177,8 +192,9 @@ def main(argv: list[str] | None = None) -> None:
                 count += 1
                 if a.frames and count >= a.frames:
                     break
-    except ConnectionError:
-        pass  # the window was closed
+    except (ConnectionError, TimeoutError):
+        if not manual:  # by hand, closing the window is how a run ends
+            raise SystemExit(f"The simulator stopped answering. See {a.out / 'unreal.log'}.") from None
     finally:
         sim.close()  # also when a model fails, so that Unreal is not left running
-    print(f"{count} frames in {a.out}")
+    print("Nothing is saved from Cesium ion tiles." if look_only else f"{count} frames in {a.out}")

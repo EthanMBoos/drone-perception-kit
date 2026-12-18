@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <numbers>
+#include <optional>
+#include <span>
 #include <sstream>
 #include <vector>
 
@@ -267,7 +270,9 @@ void ASimCamera::Tick(float seconds) {
   if (frame_wanted_ && Settled()) {
     frame_wanted_ = false;
     ticks_to_settle_ = kTicksAfterMove;
-    SendFrame();
+    if (!SendFrame() && !link_->closed()) {
+      link_->Send("error the frame could not be read back\n");
+    }
   }
   if (link_->closed()) {
     FPlatformMisc::RequestExit(false);

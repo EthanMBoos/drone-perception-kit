@@ -19,12 +19,13 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("run", type=Path, help="the --out folder of a `kit sim` run made with --depth")
     p.add_argument("--relative", action="store_true", help="the model gives inverse depth without scale")
+    # The run does not record which model made the guesses, so this has to be said here.
     a = p.parse_args(argv)
 
     meters, shape = [], []
     for guess_file in sorted(a.run.glob("*_guess.npy")):
         guess = np.load(guess_file).astype(np.float32)
-        truth = np.load(str(guess_file).replace("_guess", "_depth")).astype(np.float32)
+        truth = np.load(guess_file.with_name(guess_file.name.replace("_guess", "_depth"))).astype(np.float32)
         truth[~np.isfinite(truth)] = 0  # 0 means no measurement
         if (truth > 0).mean() < 0.5:
             continue

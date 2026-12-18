@@ -16,7 +16,8 @@ scripts/pace.sh gpu uv run kit train seg --name b0
 scripts/pace.sh results
 ```
 
-Each command queues a job and prints the path of its log. `squeue --me` shows
+Each command queues a job, returns at once, and prints the path of its log.
+Wait for a job to finish before queuing the step that needs it. `squeue --me` shows
 `PD` for waiting and `R` for running. `gpu` takes a card name first, as in
 `scripts/pace.sh gpu h100 uv run ...`.
 
@@ -24,6 +25,7 @@ Each command queues a job and prints the path of its log. `squeue --me` shows
 model, asks for more:
 
 ```bash
+scripts/pace.sh cpu uv run kit fetch graz_survey
 scripts/pace.sh cpu uv run kit park photos --every 2 --from-photo 0 --width 6000
 CPUS=24 MEM=180G HOURS=12 scripts/pace.sh cpu uv run kit park mesh --quality high
 scripts/pace.sh cpu uv run kit park tiles

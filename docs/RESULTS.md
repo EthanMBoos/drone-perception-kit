@@ -77,8 +77,8 @@ scores the relief and not the height.
 
 The shape is good as downloaded, and the smallest model is as good as the
 largest. The height in meters is not learned: after fine-tuning on 30 scenes the
-error on a new scene is still 27% to 33%, and 20 epochs do no better than 10
-(34.0% against 32.6% for Small). A photo
+error on a new scene is still 27% to 33%, and 20 epochs do little better than 10
+(32.6% against 33.8% for Small). A photo
 looking down does not say how high it was taken from. The scale has to come from
 somewhere else, such as stereo or the drone's altitude.
 
@@ -96,12 +96,12 @@ so this is not a new place for the segmentation model. It is a new place for the
 depth model. Run on a laptop CPU.
 
 Depth Anything V2 Small, relative, as downloaded, against the simulator's true
-depth, shape only. The first row is what `kit sim score` gives for
-`sim/runs/park.json`. The single views were measured by hand.
+depth, shape only. The first row is what `kit sim score` gives for a run
+of `sim/runs/park.json`. The single views were measured by hand.
 
 | View | AbsRel, shape only |
 |---|---|
-| A route at 25 to 40 m, looking down, 56 frames | 2.7% median, 6.4% worst |
+| A route at 25 to 40 m, half looking down and half slanted, the 56 of 79 frames that are mostly on the mesh | 2.7% median, 6.4% worst |
 | 60 m, looking down | 1.7% |
 | 30 m, looking down | 1.9% |
 | 20 m, slanted | 3.0% |
