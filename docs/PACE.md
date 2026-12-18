@@ -24,8 +24,19 @@ Each command queues a job and prints the path of its log. `squeue --me` shows
 model, asks for more:
 
 ```bash
+scripts/pace.sh cpu uv run kit park photos --every 2 --from-photo 0 --width 6000
 CPUS=24 MEM=180G HOURS=12 scripts/pace.sh cpu uv run kit park mesh --quality high
+scripts/pace.sh cpu uv run kit park tiles
 ```
+
+The simulator runs on a laptop, so the tileset is then copied there, from the
+laptop:
+
+```bash
+rsync -a YOUR_USERNAME@login-ice.pace.gatech.edu:scratch/drone-perception-kit/data/graz_survey/tiles/ data/graz_survey/tiles/
+```
+
+The detailed model has not been finished or looked at yet.
 
 ## Storage
 

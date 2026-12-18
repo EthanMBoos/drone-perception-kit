@@ -82,7 +82,8 @@ so this is not a new place for the segmentation model. It is a new place for the
 depth model. Run on a laptop CPU.
 
 Depth Anything V2 Small, relative, as downloaded, against the simulator's true
-depth, shape only:
+depth, shape only. The first row is what `kit sim score` gives for
+`sim/runs/park.json`. The single views were measured by hand.
 
 | View | AbsRel, shape only |
 |---|---|

@@ -60,7 +60,8 @@ the models can be run on it.
 
 ```bash
 uv run kit park build        # downloads 12.8 GB, then about 35 minutes; needs Docker
-uv run kit sim sim/runs/park.json --out runs/sim/park
+uv run kit sim sim/runs/park.json --out runs/sim/park --depth runs/depth-small
+uv run kit sim score runs/sim/park --relative      # the depth guesses against the true depth
 ```
 
 `kit park build` is three steps, which can be run one at a time:

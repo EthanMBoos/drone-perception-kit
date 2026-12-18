@@ -2,7 +2,7 @@
 
 kit fetch graz
 kit fetch graz_survey
-kit fetch aerialmetric [--scenes 19 | --all]
+kit fetch aerialmetric [--scenes 19]      the first 19 scenes; all of them without
 """
 
 import argparse

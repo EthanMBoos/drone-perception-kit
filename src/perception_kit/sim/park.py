@@ -6,8 +6,14 @@ kit park mesh               build a textured 3D model from them with OpenDroneMa
 kit park tiles              save the model as a tileset the simulator loads
 
 The mesh step needs Docker, or Apptainer on a cluster. With 245 photos at half size it
-takes about 35 minutes on a laptop. --quality high with every photo at full size wants
-many cores and 100 GB of memory, so it is a cluster job.
+takes about 35 minutes on a laptop. A detailed model is a cluster job, since it wants
+many cores and 100 GB of memory:
+
+kit park photos --every 2 --from-photo 0 --width 6000
+kit park mesh --quality high
+
+OpenDroneMap keeps its work in DATA/graz_survey/odm and picks up where it stopped.
+After changing the photos, delete everything in that folder but images and gcp_list.txt.
 """
 
 import argparse

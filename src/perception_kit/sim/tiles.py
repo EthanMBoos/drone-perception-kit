@@ -2,7 +2,7 @@
 
 kit park tiles
 
-It reads the textured mesh that scripts/reconstruct.sh left in data/graz_survey/odm and
+It reads the textured mesh that `kit park mesh` left in data/graz_survey/odm and
 writes data/graz_survey/tiles/tileset.json and model.glb: one tile, placed on the globe
 where the reconstruction says it is. OpenDroneMap's own 3D Tiles output is not used,
 because its bounding boxes are wrong and Cesium then draws nothing.

@@ -146,15 +146,15 @@ def main(argv: list[str] | None = None) -> None:
     a.out.mkdir(parents=True, exist_ok=True)
 
     sim = Sim(a.port, window=a.window or manual, log=a.out / "unreal.log")
-    sim.world(run.get("world", {}), a.run.parent)
-    sim.camera(run.get("camera", {}))
-    if manual:
-        sim.frame(route["poses"][0])
-        sim.manual(route.get("speed", 10.0))
-    # By hand there is no list of poses: keep asking for the view from wherever the camera is.
-    targets = iter(lambda: None, 0) if manual else stops(route)
     count = 0
     try:
+        sim.world(run.get("world", {}), a.run.parent)
+        sim.camera(run.get("camera", {}))
+        if manual:
+            sim.frame(route["poses"][0])
+            sim.manual(route.get("speed", 10.0))
+        # By hand there is no list of poses: keep asking for the view from wherever the camera is.
+        targets = iter(lambda: None, 0) if manual else stops(route)
         with open(a.out / "frames.jsonl", "w") as log:
             for target in targets:
                 pose, color, depth = sim.frame(target)
@@ -179,5 +179,6 @@ def main(argv: list[str] | None = None) -> None:
                     break
     except ConnectionError:
         pass  # the window was closed
-    sim.close()
+    finally:
+        sim.close()  # also when a model fails, so that Unreal is not left running
     print(f"{count} frames in {a.out}")

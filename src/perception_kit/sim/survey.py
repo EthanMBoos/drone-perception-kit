@@ -38,14 +38,15 @@ def main(argv: list[str] | None = None) -> None:
     root = DATA / "graz_survey"
     images = root / "odm" / "images"
     images.mkdir(parents=True, exist_ok=True)
+    # The markers below are written for this width and these photos, so start clean.
+    for old in images.glob("*.JPG"):
+        old.unlink()
     archive = zipfile.ZipFile(root / "survey.zip")
     inside = "drone_dataset_3d_reconstruction/"
     photos = sorted(n for n in archive.namelist() if n.endswith(".JPG"))
     photos = [n for n in photos if int(n[-9:-4]) >= a.from_photo][:: a.every]
     for name in photos:
         out = images / name.rsplit("/", 1)[-1]
-        if out.exists():
-            continue
         if a.width == FULL:
             out.write_bytes(archive.read(name))
         else:
