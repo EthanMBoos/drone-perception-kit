@@ -1,0 +1,7 @@
+[
+ {"key": "oquab2023dinov2", "title": "DINOv2: Learning Robust Visual Features without Supervision", "pdf_url": "https://arxiv.org/pdf/2304.07193", "repositories": ["https://github.com/facebookresearch/dinov2.git"]},
+ {"key": "simeoni2025dinov3", "title": "DINOv3", "pdf_url": "https://arxiv.org/pdf/2508.10104", "repositories": ["https://github.com/facebookresearch/dinov3.git"]},
+ {"key": "kirillov2023sam", "title": "Segment Anything", "pdf_url": "https://arxiv.org/pdf/2304.02643", "repositories": ["https://github.com/facebookresearch/segment-anything.git"]},
+ {"key": "yang2024depthanythingv2", "title": "Depth Anything V2", "pdf_url": "https://arxiv.org/pdf/2406.09414", "repositories": ["https://github.com/DepthAnything/Depth-Anything-V2.git"]},
+ {"key": "lin2025depthanything3", "title": "Depth Anything 3: Recovering the Visual Space from Any Views", "pdf_url": "https://arxiv.org/pdf/2511.10647", "repositories": ["https://github.com/ByteDance-Seed/Depth-Anything-3.git"]}
+]

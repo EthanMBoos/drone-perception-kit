@@ -43,6 +43,14 @@ Two things are fixed, because they are other people's terms:
 
 Say what was run on PACE and what was not.
 
+## Papers
+
+`paper/references/paper_catalog.json` lists the papers behind the models. Run
+`uv run --with "pymupdf4llm<2" paper/references/build_paper_sources.py` to download each
+one into `paper/references/papers/KEY/`: the PDF, a Markdown copy to search, and the
+authors' code. Read those before answering a question about how a model works. The folder
+is not committed. `paper/main.tex` is a blank manuscript.
+
 ## Writing
 
 - Plain, full sentences, claim first and then the reason. American spelling, no

@@ -9,3 +9,9 @@ data/
 /runs/
 *.log
 .ipynb_checkpoints/
+
+# Built paper
+paper/*.pdf
+
+# Downloaded papers and code (third-party; see paper/references/build_paper_sources.py)
+paper/references/papers/

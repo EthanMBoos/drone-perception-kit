@@ -75,3 +75,8 @@ What has been measured, and the commands behind it:
 [docs/RESULTS.md](docs/RESULTS.md). The datasets, and what each is good for:
 [docs/DATASETS.md](docs/DATASETS.md). What is not done:
 [docs/TODO.md](docs/TODO.md).
+
+The papers behind the models are listed in
+[paper/references/paper_catalog.json](paper/references/paper_catalog.json).
+`paper/references/build_paper_sources.py` downloads each one with its code into
+`paper/references/papers/`, for reading beside the kit.
