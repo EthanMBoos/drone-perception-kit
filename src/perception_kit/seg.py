@@ -207,13 +207,13 @@ def main() -> None:
     out = RUNS / a.name
     out.mkdir(parents=True, exist_ok=True)
     (out / "result.json").write_text(json.dumps(result, indent=2))
-    classes = [{"name": n, "color": list(graz.COLORS[n])} for n in names]
+    described = [{"name": n, "color": list(graz.COLORS[n])} for n in names]
     # Exported from a fresh copy on the CPU. A model that has run on a GPU holds GPU-only
     # layers that ONNX cannot express.
     torch.save(net.state_dict(), out / "model.pt")
     fresh = build()
     fresh.load_state_dict(torch.load(out / "model.pt", map_location="cpu"))
-    about = {"source": a.model, "trained_on": "Semantic Drone Dataset", "classes": classes}
+    about = {"source": a.model, "trained_on": "Semantic Drone Dataset", "classes": described}
     export(fresh, "labels", out, about)
     print(json.dumps({k: v for k, v in result.items() if k != "iou"}))
 
