@@ -69,11 +69,13 @@ static FSimConfig Load()
 		(*O)->TryGetNumberField(TEXT("width"), C.Width);
 		(*O)->TryGetNumberField(TEXT("height"), C.Height);
 		(*O)->TryGetNumberField(TEXT("fov"), C.Fov);
+		(*O)->TryGetBoolField(TEXT("lit"), C.bLit);
 		(*O)->TryGetNumberField(TEXT("exposure"), C.Exposure);
 	}
 	if (J->TryGetObjectField(TEXT("route"), O))
 	{
 		(*O)->TryGetBoolField(TEXT("manual"), C.bManual);
+		(*O)->TryGetBoolField(TEXT("stops"), C.bStops);
 		(*O)->TryGetNumberField(TEXT("speed"), C.Speed);
 		(*O)->TryGetNumberField(TEXT("rate"), C.Rate);
 		if ((*O)->TryGetArrayField(TEXT("poses"), A))

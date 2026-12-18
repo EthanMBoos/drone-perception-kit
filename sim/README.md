@@ -33,8 +33,8 @@ Everything about a run is in one JSON file, like `runs/example.json`:
 | Part | What it sets |
 |---|---|
 | `world` | Where on the globe the origin is (longitude, latitude, height), which tilesets to load, and the sun |
-| `camera` | Image size, field of view, exposure |
-| `route` | Poses as east, north, up in meters from the origin, then heading and pitch in degrees. Speed, and frames per second of travel. `"manual": true` flies by hand |
+| `camera` | Image size, field of view, exposure. `"lit": false` shows surface color alone, which is right for a mesh made from photos: its light and shadows are already in the texture |
+| `route` | Poses as east, north, up in meters from the origin, then heading and pitch in degrees. Speed, and frames per second of travel. `"stops": true` takes one frame at each pose. `"manual": true` flies by hand |
 | `bridge` | Where the Python process listens. With no port, nothing is captured and the route just plays |
 
 A tileset is `{"url": "file:///path/to/tileset.json"}` for a mesh on disk, or

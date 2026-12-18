@@ -32,8 +32,10 @@ struct FSimConfig
 
 	int32 Width = 1008, Height = 672;
 	double Fov = 73.7; // horizontal, in degrees
+	bool bLit = true;  // false shows surface color alone, for meshes made from photos
 	double Exposure = 14.5; // higher is darker; 13 to 15 suits full sun
 
+	bool bStops = false;     // take one frame at each pose, with no travel between them
 	bool bManual = false;    // fly with the keyboard or a gamepad instead of the route
 	double Speed = 5.0;      // meters per second along the route
 	double Rate = 2.0;       // frames per second of route time

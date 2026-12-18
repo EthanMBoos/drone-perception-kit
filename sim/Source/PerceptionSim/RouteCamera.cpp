@@ -42,7 +42,9 @@ void ARouteCamera::BeginPlay()
 		Capture->bAlwaysPersistRenderingState = true;
 	}
 	Color->TextureTarget = ColorTarget;
-	Color->CaptureSource = SCS_FinalColorLDR; // what a camera would save: tone mapped, sRGB
+	// Lit: what a camera would save, with this sun and exposure. Unlit: the surface color
+	// alone, for meshes made from photos, whose light and shadows are already in the texture.
+	Color->CaptureSource = C.bLit ? SCS_FinalColorLDR : SCS_BaseColor;
 	// A fixed exposure, so that the same place always gives the same picture.
 	Color->PostProcessSettings.bOverride_AutoExposureMethod = true;
 	Color->PostProcessSettings.AutoExposureMethod = AEM_Manual;
@@ -192,13 +194,14 @@ void ARouteCamera::Tick(float DeltaSeconds)
 		return;
 	}
 	// Wait at each stop until the tiles for this view are in, but never more than a minute.
-	if (Settled < 3 || (!TilesLoaded() && Waited < 60.0)) return;
+	// The first stop waits longer, for textures to reach the graphics card.
+	if (Settled < (Step == 0 ? 60 : 3) || (!TilesLoaded() && Waited < 60.0)) return;
 	const bool bGoOn = Capture();
 	const double Next = Step * C.Speed / C.Rate;
-	if (!bGoOn || Next > Length + 1e-6)
+	if (!bGoOn || (C.bStops ? Step >= C.Route.Num() : Next > Length + 1e-6))
 	{
 		FPlatformMisc::RequestExit(false);
 		return;
 	}
-	Place(Along(Next));
+	Place(C.bStops ? C.Route[Step] : Along(Next));
 }
