@@ -10,6 +10,9 @@ datasets in `docs/DATASETS.md`, and the cluster in `docs/PACE.md`.
   that do not exist yet.
 - Every experiment is one command that writes `runs/NAME/result.json`. Small
   settings of the same command must run on a laptop as a gut check.
+- A model leaves the repo as a folder with `model.onnx` and `model.json`, written
+  by `perception_kit.export`. Preprocessing and the choice of class are inside
+  the ONNX file. `perception_kit.predict` must keep working without PyTorch.
 - Datasets are downloaded from their owners by `perception_kit.fetch`. None is
   committed or redistributed; most are licensed for non-commercial use only.
 - Training runs on PACE ICE, through `scripts/pace.sh`. Say what was run there

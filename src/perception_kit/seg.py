@@ -16,6 +16,7 @@ from torch import nn
 from transformers import AutoModel, AutoModelForSemanticSegmentation
 
 from perception_kit import RUNS, device, graz
+from perception_kit.export import export
 from perception_kit.metrics import confusion, iou, merge
 
 MEAN = (0.485, 0.456, 0.406)
@@ -205,6 +206,10 @@ def main() -> None:
     out = RUNS / a.name
     out.mkdir(parents=True, exist_ok=True)
     (out / "result.json").write_text(json.dumps(result, indent=2))
+    classes = [{"name": n, "color": list(graz.COLORS[n])} for n in names]
+    export(
+        net, "labels", out, {"source": a.model, "trained_on": "Semantic Drone Dataset", "classes": classes}
+    )
     print(json.dumps({k: v for k, v in result.items() if k != "iou"}))
 
 
