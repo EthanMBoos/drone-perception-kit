@@ -11,6 +11,11 @@ same scenes are where a model gets tested.
 The risk is a model that is only good at Unreal's pictures, so the last test is on the real
 photos each scene was built from.
 
+The model that flies has to run on a Jetson Orin Nano (4 or 8 GB, 7 to 25 W) or an Orin NX
+(8 or 16 GB, 10 to 40 W), beside everything else on the drone. Larger models are for the
+ground: as the number to beat, and as teachers for the small one. Nothing here has been
+timed on a Jetson.
+
 Depth in meters, in order:
 
 - Run a lens-aware depth model (UniDepth, MoGe-2, Depth Pro) as downloaded on simulator frames. This is the number to beat.
@@ -24,6 +29,7 @@ Depth in meters, in order:
 
 Then:
 
+- Time the exported models on an Orin Nano, and set a size and frame rate every candidate has to meet.
 - Check the rebuilt Graz scene against the laser scans that come in its download.
 - One DINOv2 with a label layer and a depth layer, in place of two models.
 - Test segmentation on a place the model was not trained on.
