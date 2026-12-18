@@ -1,6 +1,6 @@
 """Drive the simulator in sim/ and run the models on what it sees. Needs no PyTorch.
 
-uv run python -m perception_kit.sim sim/runs/example.json --out runs/sim/try \\
+kit sim sim/runs/example.json --out runs/sim/try \\
     --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 
 This starts the Unreal app, tells it what world to load, then asks for one frame at a
@@ -25,7 +25,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-REPO = Path(__file__).resolve().parents[2]
+from perception_kit import REPO
+
 Pose = list[float]  # east, north, up in meters from the origin, then heading and pitch in degrees
 
 
@@ -123,7 +124,7 @@ def stops(route: dict) -> Iterator[Pose]:
         yield along(poses, i * step)
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("run", type=Path, help="a run file, such as sim/runs/example.json")
     p.add_argument("--out", type=Path, required=True)
@@ -132,14 +133,14 @@ if __name__ == "__main__":
     p.add_argument("--frames", type=int, default=0, help="stop after this many")
     p.add_argument("--window", action="store_true", help="show the simulator's window")
     p.add_argument("--port", type=int, default=5757)
-    a = p.parse_args()
+    a = p.parse_args(argv)
 
     run = json.loads(a.run.read_text())
     route = run.get("route", {"poses": [[0, 0, 30, 0, -90]]})
     manual = route.get("manual", False)
     models = {}
     if a.labels or a.depth:
-        from perception_kit.predict import Model
+        from perception_kit.model.predict import Model
 
         models = {k: Model(v) for k, v in (("labels", a.labels), ("guess", a.depth)) if v}
     a.out.mkdir(parents=True, exist_ok=True)

@@ -3,7 +3,7 @@
 A small Unreal Engine project that only renders. A Python process tells it what
 world to load and where to put the camera, and gets back a color image and the
 true depth. The run file, the route and the choice of the next pose are all in
-Python (`src/perception_kit/sim.py`), so a model can steer the camera with no
+Python (`src/perception_kit/sim/run.py`), so a model can steer the camera with no
 change to the C++.
 
 It is not a drone simulator. There is no vehicle, no physics and no flight
@@ -38,7 +38,7 @@ Only needed to look at Google's photorealistic tiles (see Limits).
 ## Run it
 
 ```bash
-uv run python -m perception_kit.sim sim/runs/example.json --out runs/sim/try \
+uv run kit sim sim/runs/example.json --out runs/sim/try \
     --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 ```
 
@@ -59,11 +59,16 @@ come from. A 3D model built from them looks like a drone photo from 20 m up, and
 the models can be run on it.
 
 ```bash
-uv run python -m perception_kit.fetch graz_survey      # 12.8 GB
-uv run python -m perception_kit.survey                 # lay out 245 aerial photos
-scripts/reconstruct.sh                                 # about 35 minutes on a laptop, needs Docker
-uv run python -m perception_kit.tiles                  # the mesh as a tileset
-uv run python -m perception_kit.sim sim/runs/park.json --out runs/sim/park
+uv run kit park build        # downloads 12.8 GB, then about 35 minutes; needs Docker
+uv run kit sim sim/runs/park.json --out runs/sim/park
+```
+
+`kit park build` is three steps, which can be run one at a time:
+
+```bash
+uv run kit park photos       # lay out 245 aerial photos and the surveyed markers
+uv run kit park mesh         # a textured 3D model, with OpenDroneMap in a container
+uv run kit park tiles        # the model as a tileset
 ```
 
 The model is built on each computer. The dataset's license does not allow

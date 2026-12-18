@@ -1,6 +1,6 @@
 """Run an exported model on photos or camera frames. Needs no PyTorch.
 
-uv run python -m perception_kit.predict runs/seg-dinov2-s photo.jpg more.jpg --out out
+kit predict runs/seg-dinov2-s photo.jpg more.jpg --out out
 
 From code, for a simulator's camera:
 
@@ -49,12 +49,12 @@ class Model:
         return Image.fromarray((255 * gray).astype(np.uint8))
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("model", help="a folder with model.onnx and model.json")
     p.add_argument("photos", nargs="+")
     p.add_argument("--out", default="out")
-    a = p.parse_args()
+    a = p.parse_args(argv)
     model = Model(a.model)
     Path(a.out).mkdir(parents=True, exist_ok=True)
     for photo in a.photos:

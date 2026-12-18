@@ -1,6 +1,6 @@
 # Results
 
-All runs are on one L40S on PACE ICE. Each row is one run with one seed, so a
+The training runs are on one L40S on PACE ICE. Each row is one run with one seed, so a
 difference of a point or less means nothing.
 
 ## Segmentation on the Graz photos
@@ -73,3 +73,28 @@ The downloaded metric models are useless here because they stop at 80 m.
 Not tried: a model that is given the camera's focal length (MoGe-2, UniDepth),
 which may do better in meters. Resizing every photo to one shape throws the
 focal length away.
+
+## Both models in the simulator, on the reconstructed park
+
+The park is a 3D model built from 245 of the Graz survey photos (240 were
+placed, at about 0.84 cm per pixel). It is the same park as the labeled photos,
+so this is not a new place for the segmentation model. It is a new place for the
+depth model. Run on a laptop CPU.
+
+Depth Anything V2 Small, relative, as downloaded, against the simulator's true
+depth, shape only:
+
+| View | AbsRel, shape only |
+|---|---|
+| A route at 25 to 40 m, looking down, 56 frames | 2.7% median, 6.4% worst |
+| 60 m, looking down | 1.7% |
+| 30 m, looking down | 1.9% |
+| 20 m, slanted | 3.0% |
+| 8 m, slanted | 18.3% |
+
+The 8 m view is where the 3D model itself breaks down: it is sharp from about
+15 m up and smeared below that, so that number says more about the scene than
+about the depth model.
+
+Not scored: the labels. They look sensible, but the simulator has no true labels
+yet.

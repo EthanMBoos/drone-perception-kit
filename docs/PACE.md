@@ -1,7 +1,8 @@
 # Running on Georgia Tech PACE ICE
 
-Training runs on ICE. Every step goes through `scripts/pace.sh`, run from the
-clone on a login node, on the campus network or VPN. No container is needed:
+Training runs on ICE. `scripts/pace.sh` queues a job and runs the command after
+it on the node, so every step is the same `kit` command as on a laptop. Run it
+from the clone on a login node, on the campus network or VPN. No container is needed:
 PyTorch's wheels run on ICE's nodes as they are.
 
 ```bash
@@ -9,15 +10,22 @@ ssh YOUR_USERNAME@login-ice.pace.gatech.edu
 git clone https://github.com/EthanMBoos/drone-perception-kit.git ~/drone-perception-kit
 cd ~/drone-perception-kit
 scripts/pace.sh setup
-scripts/pace.sh cpu uv run python -m perception_kit.fetch graz
-scripts/pace.sh cpu uv run python -m perception_kit.graz --width 1536
-scripts/pace.sh gpu uv run python -m perception_kit.seg --name b0
+scripts/pace.sh cpu uv run kit fetch graz
+scripts/pace.sh cpu uv run kit prepare graz
+scripts/pace.sh gpu uv run kit train seg --name b0
 scripts/pace.sh results
 ```
 
 Each command queues a job and prints the path of its log. `squeue --me` shows
 `PD` for waiting and `R` for running. `gpu` takes a card name first, as in
 `scripts/pace.sh gpu h100 uv run ...`.
+
+`cpu` jobs get 8 cores, 64 GB and 4 hours. A big one, such as the detailed park
+model, asks for more:
+
+```bash
+CPUS=24 MEM=180G HOURS=12 scripts/pace.sh cpu uv run kit park mesh --quality high
+```
 
 ## Storage
 

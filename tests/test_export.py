@@ -2,8 +2,8 @@ import numpy as np
 import torch
 from torch import nn
 
-from perception_kit.export import export
-from perception_kit.predict import Model
+from perception_kit.model.export import export
+from perception_kit.model.predict import Model
 
 
 class BrightIsClassOne(nn.Module):

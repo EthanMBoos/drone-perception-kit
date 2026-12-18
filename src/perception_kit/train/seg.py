@@ -1,7 +1,7 @@
 """Train a segmentation model on the Graz photos and score it on the held-out ones.
 
-uv run python -m perception_kit.seg --name b0 --model nvidia/segformer-b0-finetuned-ade-512-512
-uv run python -m perception_kit.seg --name gut --width 768 --crop 384 --epochs 2    # any computer
+kit train seg --name b0 --model nvidia/segformer-b0-finetuned-ade-512-512
+kit train seg --name gut --width 768 --crop 384 --epochs 2    # any computer
 """
 
 import argparse
@@ -15,9 +15,10 @@ from PIL import Image
 from torch import nn
 from transformers import AutoModel, AutoModelForSemanticSegmentation
 
-from perception_kit import RUNS, device, graz
-from perception_kit.export import export
-from perception_kit.metrics import confusion, iou, merge
+from perception_kit import RUNS, device
+from perception_kit.data import graz
+from perception_kit.model.export import export
+from perception_kit.train.metrics import confusion, iou, merge
 
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
@@ -64,7 +65,7 @@ class Whole(nn.Module):
         return self.model(pixel_values=x).logits
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--name", required=True, help="folder under RUNS")
     p.add_argument("--model", default="nvidia/segformer-b0-finetuned-ade-512-512")
@@ -77,7 +78,7 @@ def main() -> None:
     p.add_argument("--lr", type=float, default=None)
     p.add_argument("--fraction", type=float, default=1.0, help="share of the training photos to use")
     p.add_argument("--seed", type=int, default=0)
-    a = p.parse_args()
+    a = p.parse_args(argv)
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     dev = device()
@@ -216,7 +217,3 @@ def main() -> None:
     about = {"source": a.model, "trained_on": "Semantic Drone Dataset", "classes": described}
     export(fresh, "labels", out, about)
     print(json.dumps({k: v for k, v in result.items() if k != "iou"}))
-
-
-if __name__ == "__main__":
-    main()

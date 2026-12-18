@@ -6,10 +6,10 @@ normalization, the resizing of the output and the choice of class are inside the
 so whatever loads it (ONNX Runtime, TensorRT, Unreal's NNE) needs no other code.
 model.json says what goes in and what comes out.
 
-Segmentation models are exported by perception_kit.seg when they finish training.
+Segmentation models are exported by perception_kit.train.seg when they finish training.
 A depth model from the Hugging Face hub is exported as downloaded:
 
-uv run python -m perception_kit.export --name depth-small --model depth-anything/Depth-Anything-V2-Small-hf
+kit export --name depth-small --model depth-anything/Depth-Anything-V2-Small-hf
 """
 
 import argparse
@@ -52,7 +52,7 @@ def export(net: nn.Module, kind: str, folder: Path, about: dict, width: int = WI
     import onnxruntime
 
     folder.mkdir(parents=True, exist_ok=True)
-    # The model must not have run on a GPU: see perception_kit.seg.
+    # The model must not have run on a GPU: see perception_kit.train.seg.
     portable = Portable(net, kind).cpu().float().eval()
     image = torch.rand(1, 3, height, width) * 255
     torch.onnx.export(
@@ -91,7 +91,7 @@ def export(net: nn.Module, kind: str, folder: Path, about: dict, width: int = WI
     print(f"{folder}: {megabytes:.0f} MB, agrees with PyTorch on {match:.1%} of pixels")
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     from transformers import AutoModelForDepthEstimation
 
     p = argparse.ArgumentParser()
@@ -99,7 +99,7 @@ if __name__ == "__main__":
     p.add_argument("--model", required=True, help="a depth model on the Hugging Face hub")
     p.add_argument("--width", type=int, default=WIDTH)
     p.add_argument("--height", type=int, default=HEIGHT)
-    a = p.parse_args()
+    a = p.parse_args(argv)
     net = AutoModelForDepthEstimation.from_pretrained(a.model)
     if getattr(net.config, "depth_estimation_type", "relative") == "metric":
         meaning = f"meters, up to {net.config.max_depth}"

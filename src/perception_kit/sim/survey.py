@@ -1,8 +1,8 @@
 """Get the Graz survey photos ready for a 3D reconstruction with OpenDroneMap.
 
-uv run python -m perception_kit.fetch graz_survey
-uv run python -m perception_kit.survey --every 4 --width 3000
-scripts/reconstruct.sh
+kit fetch graz_survey
+kit park photos --every 4 --width 3000
+kit park mesh
 
 The survey is 1,338 photos of a show-home park in Graz, taken from the ground up to
 rooftop height, with eleven surveyed markers. The photos carry no GPS, so the markers
@@ -27,12 +27,13 @@ from perception_kit import DATA
 EAST, NORTH, UP = 532262.27, 5208844.67, 392.0
 FULL = 6000  # width of the photos as taken
 
-if __name__ == "__main__":
+
+def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--every", type=int, default=4, help="use every Nth photo")
     p.add_argument("--width", type=int, default=3000, help="shrink photos to this width")
     p.add_argument("--from-photo", type=int, default=2080, help="2080 skips the ones taken from the ground")
-    a = p.parse_args()
+    a = p.parse_args(argv)
 
     root = DATA / "graz_survey"
     images = root / "odm" / "images"

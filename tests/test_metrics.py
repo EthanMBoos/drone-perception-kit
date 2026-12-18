@@ -1,6 +1,6 @@
 import numpy as np
 
-from perception_kit.metrics import confusion, depth_errors, fit_scale_shift, iou, merge
+from perception_kit.train.metrics import confusion, depth_errors, fit_scale_shift, iou, merge
 
 
 def test_iou_of_a_perfect_and_a_half_right_prediction():

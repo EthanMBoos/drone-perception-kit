@@ -1,6 +1,6 @@
 """The Semantic Drone Dataset from TU Graz: 400 photos from 5 to 30 m, looking down.
 
-uv run python -m perception_kit.graz --width 1536     # writes DATA/graz/1536.npz
+kit prepare graz --width 1536     # writes DATA/graz/1536.npz
 """
 
 import argparse
@@ -83,7 +83,7 @@ def group_of(names: list[str]) -> np.ndarray:
     return np.array([next(g for g, (_, members) in enumerate(GROUPS.items()) if n in members) for n in names])
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--width", type=int, default=1536)
-    prepare(parser.parse_args().width)
+    prepare(parser.parse_args(argv).width)

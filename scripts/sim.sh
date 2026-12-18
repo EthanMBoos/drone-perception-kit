@@ -4,7 +4,7 @@
 #   scripts/sim.sh build
 #   scripts/sim.sh run [-RenderOffscreen] [other Unreal flags]
 #
-# perception_kit.sim starts it this way itself. Run by hand, with no Python, it shows the
+# `kit sim` starts it this way itself. Run by hand, with no Python, it shows the
 # test scene to fly around.
 #
 # UNREAL_ENGINE names the engine folder if it is not in the usual place.

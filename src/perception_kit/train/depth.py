@@ -1,8 +1,8 @@
 r"""Score a depth model on held-out AerialMetric scenes, and optionally fine-tune it first.
 
-uv run python -m perception_kit.depth --name small-rel --relative \
+kit train depth --name small-rel --relative \
     --model depth-anything/Depth-Anything-V2-Small-hf
-uv run python -m perception_kit.depth --name small-ft --epochs 10 \
+kit train depth --name small-ft --epochs 10 \
     --model depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf
 """
 
@@ -15,14 +15,15 @@ import torch
 from PIL import Image
 from transformers import AutoModelForDepthEstimation
 
-from perception_kit import RUNS, aerialmetric, device
-from perception_kit.metrics import depth_errors, fit_scale_shift, fit_scale_shift_depth
+from perception_kit import RUNS, device
+from perception_kit.data import aerialmetric
+from perception_kit.train.metrics import depth_errors, fit_scale_shift, fit_scale_shift_depth
 
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--name", required=True)
     p.add_argument("--model", required=True)
@@ -32,7 +33,7 @@ def main() -> None:
     p.add_argument("--lr", type=float, default=5e-5, help="for the head; the backbone gets a tenth")
     p.add_argument("--reach", type=float, default=400.0, help="meters the model's largest output means")
     p.add_argument("--seed", type=int, default=0)
-    a = p.parse_args()
+    a = p.parse_args(argv)
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     dev = device()
@@ -152,7 +153,3 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "result.json").write_text(json.dumps(result, indent=2))
     print(json.dumps(result))
-
-
-if __name__ == "__main__":
-    main()

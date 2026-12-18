@@ -1,6 +1,6 @@
 """AerialMetric: real drone photos with metric depth, mostly rendered from reconstructions.
 
-uv run python -m perception_kit.aerialmetric     # writes DATA/aerialmetric/518/SCENE.npz
+kit prepare aerialmetric     # writes DATA/aerialmetric/518/SCENE.npz
 """
 
 import numpy as np
@@ -54,5 +54,5 @@ def load():
     return {k: (np.concatenate(i), np.concatenate(d), s) for k, (i, d, s) in parts.items()}
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     prepare()

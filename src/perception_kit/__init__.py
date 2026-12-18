@@ -3,8 +3,7 @@
 import os
 from pathlib import Path
 
-import torch
-
+REPO = Path(__file__).resolve().parents[2]
 # Datasets and prepared arrays. On PACE this is in scratch; see scripts/pace.sh.
 DATA = Path(os.environ.get("PERCEPTION_KIT_DATA", "data"))
 # One folder per run, each with a result.json.
@@ -12,6 +11,8 @@ RUNS = Path(os.environ.get("PERCEPTION_KIT_RUNS", "runs"))
 
 
 def device() -> str:
+    import torch
+
     if torch.cuda.is_available():
         return "cuda"
     if torch.backends.mps.is_available():

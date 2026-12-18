@@ -1,6 +1,6 @@
 """Turn the reconstruction into a tileset the simulator loads from disk.
 
-uv run python -m perception_kit.tiles
+kit park tiles
 
 It reads the textured mesh that scripts/reconstruct.sh left in data/graz_survey/odm and
 writes data/graz_survey/tiles/tileset.json and model.glb: one tile, placed on the globe
@@ -61,11 +61,11 @@ def east_north_up(lon: float, lat: float, height: float) -> list[float]:
     return [*east, 0.0, *north, 0.0, *up, 0.0, *at, 1.0]
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--odm", type=Path, default=DATA / "graz_survey" / "odm")
     p.add_argument("--out", type=Path, default=DATA / "graz_survey" / "tiles")
-    a = p.parse_args()
+    a = p.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
 
     # The mesh is in meters east and north of this point, with true heights.

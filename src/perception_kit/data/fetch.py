@@ -1,8 +1,8 @@
 """Download the datasets into DATA. Nothing is redistributed; each comes from its owner.
 
-uv run python -m perception_kit.fetch graz
-uv run python -m perception_kit.fetch graz_survey
-uv run python -m perception_kit.fetch aerialmetric [--scenes 19 | --all]
+kit fetch graz
+kit fetch graz_survey
+kit fetch aerialmetric [--scenes 19 | --all]
 """
 
 import argparse
@@ -84,11 +84,11 @@ def aerialmetric(scenes: int | None) -> None:
     print(f"{len(names)} scenes in {DATA / 'aerialmetric'}")
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("dataset", choices=["graz", "graz_survey", "aerialmetric"])
     parser.add_argument("--scenes", type=int, default=None, help="first N scenes; default all")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.dataset == "graz":
         graz()
     elif args.dataset == "graz_survey":
