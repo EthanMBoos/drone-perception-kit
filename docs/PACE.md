@@ -6,7 +6,7 @@ PyTorch's wheels run on ICE's nodes as they are.
 
 ```bash
 ssh YOUR_USERNAME@login-ice.pace.gatech.edu
-git clone git@github.com:EthanMBoos/drone-perception-kit.git ~/drone-perception-kit    # needs a key
+git clone https://github.com/EthanMBoos/drone-perception-kit.git ~/drone-perception-kit
 cd ~/drone-perception-kit
 scripts/pace.sh setup
 scripts/pace.sh cpu uv run python -m perception_kit.fetch graz
@@ -48,6 +48,3 @@ prints what is free.
 | `h200` | H200 | 141 GB |
 | `a100` | A100 | 40 or 80 GB |
 | `v100` | V100 | 16 GB |
-
-The repository is private, so ICE needs a key that GitHub knows. The
-`drone-call-for-help` repository's `docs/PACE.md` has the steps.
