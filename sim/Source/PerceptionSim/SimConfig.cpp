@@ -4,6 +4,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
@@ -47,6 +48,11 @@ static FSimConfig Load()
 			{
 				FSimTileset T;
 				V->AsObject()->TryGetStringField(TEXT("url"), T.Url);
+				// A plain path is a file, looked for beside the run file.
+				if (!T.Url.IsEmpty() && !T.Url.Contains(TEXT("://")))
+				{
+					T.Url = TEXT("file://") + FPaths::ConvertRelativePathToFull(FPaths::GetPath(File), T.Url);
+				}
 				V->AsObject()->TryGetNumberField(TEXT("ion_asset"), T.IonAsset);
 				V->AsObject()->TryGetNumberField(TEXT("turn"), T.Turn);
 				const TArray<TSharedPtr<FJsonValue>>* S;

@@ -13,6 +13,8 @@ dependencies = [
     "onnx",
     "onnxruntime",
     "pillow",
+    "scipy",
+    "trimesh",
 ]
 
 [dependency-groups]
