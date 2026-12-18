@@ -38,6 +38,11 @@ model = Model("runs/seg-dinov2-s")
 labels = model(frame)  # frame: (rows, columns, 3) uint8 RGB, any size
 ```
 
+## Simulator
+
+`sim/` is a small Unreal Engine project that moves a camera along a route and
+hands each frame to the models. See `sim/README.md`.
+
 ## Train
 
 Real runs need a GPU, and use Georgia Tech's PACE ICE cluster:

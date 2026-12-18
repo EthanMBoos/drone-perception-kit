@@ -1,0 +1,7 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Description": "A camera on a route over a real or built place, handing each frame to Python.",
+	"Modules": [{ "Name": "PerceptionSim", "Type": "Runtime", "LoadingPhase": "Default" }],
+	"Plugins": [{ "Name": "CesiumForUnreal", "Enabled": true }]
+}
