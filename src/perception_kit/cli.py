@@ -11,7 +11,7 @@ COMMANDS = {
     "prepare graz": ("data.graz:main", LAPTOP, "shrink the labeled photos into one array"),
     "prepare aerialmetric": ("data.aerialmetric:main", LAPTOP, "the same for the depth scenes"),
     "train seg": ("train.seg:main", GPU, "train and score a segmentation model, then export it"),
-    "train depth": ("train.depth:main", GPU, "score a depth model, or fine-tune it first"),
+    "train depth": ("train.depth:main", GPU, "score a depth model in meters, or fine-tune it first"),
     "export": ("model.export:main", LAPTOP, "save a depth model from the hub as model.onnx"),
     "predict": ("model.predict:main", LAPTOP, "run an exported model on photos"),
     "sim": ("sim.run:main", UNREAL, "fly a route in the simulator and run models on each frame"),

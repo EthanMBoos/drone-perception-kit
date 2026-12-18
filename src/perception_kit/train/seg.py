@@ -200,10 +200,6 @@ def main(argv: list[str] | None = None) -> None:
         "iou": {n: round(float(v), 3) for n, v in zip(names, per_class, strict=True)},
         "group_miou": round(float(iou(coarse).mean()), 4),
         "group_iou": {g: round(float(v), 3) for g, v in zip(graz.GROUPS, iou(coarse), strict=True)},
-        # Of the pixels called ground, the share that is ground: what a landing check relies on.
-        "ground_precision": round(float(coarse[0, 0] / max(coarse[:, 0].sum(), 1)), 4),
-        "ground_recall": round(float(coarse[0, 0] / max(coarse[0].sum(), 1)), 4),
-        "water_called_ground": round(float(coarse[1, 0] / max(coarse[1].sum(), 1)), 4),
     }
     out = RUNS / a.name
     out.mkdir(parents=True, exist_ok=True)

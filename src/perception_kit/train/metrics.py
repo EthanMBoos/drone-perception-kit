@@ -33,22 +33,3 @@ def depth_errors(truth: np.ndarray, pred: np.ndarray) -> dict:
         "mae_m": float(np.abs(p - t).mean()),
         "delta1": float((ratio < 1.25).mean()),
     }
-
-
-def fit_scale_shift(truth: np.ndarray, rel: np.ndarray) -> np.ndarray:
-    """Turn relative inverse depth into meters with the best scale and shift for this image.
-
-    This uses the true depth, so it scores the shape of the prediction only.
-    """
-    keep = truth > 0
-    a = np.stack([rel[keep], np.ones(keep.sum())], 1)
-    scale, shift = np.linalg.lstsq(a, 1 / truth[keep], rcond=None)[0]
-    return 1 / np.clip(scale * rel + shift, 1e-4, None)
-
-
-def fit_scale_shift_depth(truth: np.ndarray, pred: np.ndarray) -> np.ndarray:
-    """The same for a prediction that is already a depth: the best scale and shift in meters."""
-    keep = truth > 0
-    a = np.stack([pred[keep], np.ones(keep.sum())], 1)
-    scale, shift = np.linalg.lstsq(a, truth[keep], rcond=None)[0]
-    return np.clip(scale * pred + shift, 1e-3, None)

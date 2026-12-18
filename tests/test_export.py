@@ -25,6 +25,3 @@ def test_an_exported_model_labels_a_frame_of_another_size(tmp_path):
     assert labels.shape == (90, 160) and labels.dtype == np.uint8
     assert labels[:, :70].max() == 0 and labels[:, 90:].min() == 1
     assert model.picture(labels).size == view.SIZE
-    scores = model.scores(frame)
-    assert scores.shape == (2, 90, 160)
-    assert np.allclose(scores.sum(0), 1, atol=1e-3) and (scores.argmax(0) == labels).mean() > 0.99

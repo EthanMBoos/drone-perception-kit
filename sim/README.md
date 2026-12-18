@@ -3,8 +3,7 @@
 A small Unreal Engine project that only renders. Python tells it what scene to
 load and where to put the camera, and gets back a color image and the true
 depth. The route and the choice of the next pose are in Python
-(`src/perception_kit/sim/run.py`), so a model can steer the camera with no
-change to the C++.
+(`src/perception_kit/sim/run.py`).
 
 It is not a drone simulator. There is no vehicle, no physics and no flight
 controller.
@@ -41,7 +40,7 @@ to Python work on a computer.
 ## A real place: the park in Graz
 
 The Graz survey is 1,338 photos of the show-home park that the labeled photos
-come from. A 3D model built from them looks like a drone photo from 20 m up.
+come from, so the label model has seen this place.
 
 ```bash
 uv run kit park      # downloads 12.8 GB, then about 35 minutes; needs Docker
@@ -80,6 +79,8 @@ garbage collects. Format with `clang-format -i Source/PerceptionSim/*.{h,cpp}`.
 
 ## Limits
 
+- Nothing is scored. A run saves pictures and the true depth, and no number
+  comes out of it.
 - There are no true labels, only true depth. A mesh made from photos does not
   know which part is a roof. True labels need a scene built from separate
   objects, which this project cannot load yet.

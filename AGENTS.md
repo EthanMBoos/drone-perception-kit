@@ -49,5 +49,6 @@ Say what was run on PACE and what was not.
   "we".
 - State each fact once, in one place. Keep the README short: what this is,
   the gut check, and pointers. Detail goes in `docs/` and `sim/README.md`.
-- Give measurements, not adjectives, and mark what is untried.
+- Give measurements, not adjectives, and mark what is untried. Say what is not
+  done as not done. No score that is fitted to the right answer.
 - No dated history of runs. `docs/RESULTS.md` says what holds now.

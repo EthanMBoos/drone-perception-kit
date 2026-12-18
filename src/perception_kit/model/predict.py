@@ -9,7 +9,6 @@ From code, for a simulator's camera:
 
     model = Model("runs/seg-dinov2-s-tune")
     labels = model(frame)           # frame: (rows, columns, 3) uint8 RGB of any size
-    scores = model.scores(frame)    # (classes, rows, columns): how sure it is of each class
 
 The frame is resized to the size the model was exported at, whatever its shape.
 """
@@ -31,8 +30,9 @@ class Model:
         folder = Path(folder)
         self.info = json.loads((folder / "model.json").read_text())
         self.kind = self.info["kind"]
-        # A relative depth model gives inverse depth with no scale: the shape of the scene only.
-        self.relative = "inverse" in self.info.get("meaning", "")
+        # Some depth models give no meters, only larger for nearer.
+        meaning = self.info.get("meaning", "")
+        self.relative = "not meters" in meaning or "inverse" in meaning
         _, _, self.height, self.width = self.info["input"]["shape"]
         # An NVIDIA GPU if onnxruntime-gpu is installed in place of onnxruntime, else the CPU.
         have = onnxruntime.get_available_providers()
@@ -40,20 +40,12 @@ class Model:
         self.session = onnxruntime.InferenceSession(folder / "model.onnx", providers=providers)
 
     def __call__(self, frame: np.ndarray) -> np.ndarray:
-        """A class per pixel (uint8) or a depth per pixel (float32), at the frame's own size."""
-        out = self.run(frame, self.kind)
-        again = Image.NEAREST if self.kind == "labels" else Image.BILINEAR
-        return np.asarray(Image.fromarray(out).resize(frame.shape[1::-1], again))
-
-    def scores(self, frame: np.ndarray) -> np.ndarray:
-        """The probability of each class at each pixel, (classes, rows, columns) float32."""
-        size = frame.shape[1::-1]
-        return np.stack([Image.fromarray(s).resize(size, Image.BILINEAR) for s in self.run(frame, "scores")])
-
-    def run(self, frame: np.ndarray, output: str) -> np.ndarray:
+        """A class per pixel (uint8) or the depth model's output (float32), at the frame's own size."""
         resized = Image.fromarray(frame).resize((self.width, self.height), Image.BILINEAR)
         image = np.asarray(resized, np.float32).transpose(2, 0, 1)[None]
-        return self.session.run([output], {"image": image})[0][0]
+        out = self.session.run([self.kind], {"image": image})[0][0]
+        again = Image.NEAREST if self.kind == "labels" else Image.BILINEAR
+        return np.asarray(Image.fromarray(out).resize(frame.shape[1::-1], again))
 
     def picture(self, out: np.ndarray) -> Image.Image:
         """Labels in their class colors with names, or depth with yellow near and purple far."""
@@ -82,6 +74,6 @@ def main(argv: list[str] | None = None) -> None:
         np.save(f"{to}.npy", out)
         caption = model.kind
         if model.kind == "depth":
-            caption = "depth: yellow near, purple far" + (", shape only, no meters" if model.relative else "")
+            caption = "depth: yellow near, purple far" + (", not meters" if model.relative else "")
         view.panel([("photo", Image.fromarray(frame)), (caption, model.picture(out))]).save(f"{to}.jpg")
         print(f"{to}.jpg  {took:.0f} ms")

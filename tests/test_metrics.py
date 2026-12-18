@@ -1,6 +1,6 @@
 import numpy as np
 
-from perception_kit.train.metrics import confusion, depth_errors, fit_scale_shift, iou, merge
+from perception_kit.train.metrics import confusion, depth_errors, iou, merge
 
 
 def test_iou_of_a_perfect_and_a_half_right_prediction():
@@ -20,9 +20,3 @@ def test_depth_errors_skip_pixels_without_truth():
     truth = np.array([10.0, 20.0, 0.0])
     e = depth_errors(truth, np.array([11.0, 20.0, 99.0]))
     assert np.isclose(e["abs_rel"], 0.05) and np.isclose(e["mae_m"], 0.5) and e["delta1"] == 1
-
-
-def test_scale_and_shift_recover_metric_depth():
-    truth = np.linspace(5, 50, 40)
-    rel = 3 / truth + 0.2
-    assert np.allclose(fit_scale_shift(truth, rel), truth)
