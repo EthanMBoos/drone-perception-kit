@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Research code that changes quickly. This phase tries many models and datasets to
-find the ones worth building on. What was measured is in `docs/RESULTS.md`, the
+find the ones worth building on. What is not done is in `docs/TODO.md`, the
 datasets in `docs/DATASETS.md`, and the cluster in `docs/PACE.md`.
 
 ## Code
@@ -59,4 +59,4 @@ is not committed. `paper/main.tex` is a blank manuscript.
   the gut check, and pointers. Detail goes in `docs/` and `sim/README.md`.
 - Give measurements, not adjectives, and mark what is untried. Say what is not
   done as not done. No score that is fitted to the right answer.
-- No dated history of runs. `docs/RESULTS.md` says what holds now.
+- No dated history of runs.

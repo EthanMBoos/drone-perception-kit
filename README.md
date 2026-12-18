@@ -71,8 +71,7 @@ picture beside the true depth, and the labels.
 
 ## More
 
-What has been measured, and the commands behind it:
-[docs/RESULTS.md](docs/RESULTS.md). The datasets, and what each is good for:
+The datasets, and what each is good for:
 [docs/DATASETS.md](docs/DATASETS.md). What is not done:
 [docs/TODO.md](docs/TODO.md).
 

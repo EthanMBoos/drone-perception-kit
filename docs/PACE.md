@@ -47,7 +47,7 @@ Home on ICE is 30 GB, so the clone goes in home and everything large in scratch.
 ```
 
 Scratch is not backed up, and PACE clears old files from it. The datasets can be
-downloaded again. A result that matters belongs in `docs/RESULTS.md`.
+downloaded again.
 
 ## Cards
 
