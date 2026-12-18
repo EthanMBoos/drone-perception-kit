@@ -1,10 +1,14 @@
 # TODO
 
 There is very little open drone data with measured depth, and flying a drone to collect it is not an option.
-So the simulator makes the training pictures and is also where a model is tested: rebuild
-real places from photos, fly a camera through them in Unreal, and take the exact distance at
-every pixel. The risk is a model that is only good at Unreal's pictures, so the last test is
-on the real photos each scene was built from.
+What can be done is rebuild real places as 3D scenes, true to scale, from overlapping drone
+survey photos that carry GPS or surveyed markers. A scene is worth far more than the photos
+it came from: a camera can fly through it in Unreal at any height and angle, and every
+picture comes with the exact distance at every pixel. That makes the training data, and it
+is also where a model gets tested.
+
+The risk is a model that is only good at Unreal's pictures, so the last test is on the real
+photos each scene was built from.
 
 Depth in meters, in order:
 
