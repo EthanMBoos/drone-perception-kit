@@ -1,6 +1,6 @@
 # TODO
 
-No open dataset has measured depth from a drone below 30 m, and flying one is not an option.
+There is very little open drone data with measured depth, and flying a drone to collect it is not an option.
 So the simulator makes the training pictures and is also where a model is tested: rebuild
 real places from photos, fly a camera through them in Unreal, and take the exact distance at
 every pixel. The risk is a model that is only good at Unreal's pictures, so the last test is
@@ -11,7 +11,7 @@ Depth in meters, in order:
 - Run a lens-aware depth model (UniDepth, MoGe-2, Depth Pro) as downloaded on simulator frames. This is the number to beat.
 - Score a simulator run for depth in meters, with nothing fitted to the true depth.
 - Rebuild more scenes. OpenDroneMap sample photo sets first, then AerialMetric's scenes.
-- Render training frames from those scenes in the simulator at 10 to 40 m, with the lens saved per frame.
+- Render training frames from those scenes in the simulator at a range of heights and angles, with the lens saved per frame.
 - Train depth on those frames. Test on a scene it never saw.
 - Test the same model on the real photos of that unseen scene, with true depth taken from the rebuild at each photo's camera position.
 - Save and export the trained depth model. `kit train depth` throws it away now.
