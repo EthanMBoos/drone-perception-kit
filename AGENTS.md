@@ -42,7 +42,7 @@ Say what was run on PACE and what was not.
 
 - Plain, full sentences, claim first and then the reason. American spelling, no
   "we".
-- State each fact once, in one place. The README is the path a newcomer
-  follows, and says what runs on a laptop and what needs a GPU.
+- State each fact once, in one place. Keep the README short: what this is,
+  the gut check, and pointers. Detail goes in `docs/` and `sim/README.md`.
 - Give measurements, not adjectives, and mark what is untried.
 - No dated history of runs. `docs/RESULTS.md` says what holds now.

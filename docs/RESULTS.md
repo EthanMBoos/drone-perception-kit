@@ -23,6 +23,14 @@ ground, which is what a landing check relies on.
 | DINOv2-B, tuned | all | 93.2% | 0.72 | 97.0% | 0.57 | 11 min | 26 ms |
 | DINOv2-L, tuned | all | 93.8% | 0.73 | 97.2% | 0.60 | 27 min | 74 ms |
 
+```bash
+kit prepare graz
+kit train seg --name seg-dinov2-s-tune --model facebook/dinov2-small --tune
+```
+
+These scores are of the PyTorch model at 1536x1024. The exported file works at
+1008x672 and has not been scored on its own.
+
 DINOv2-S with its backbone tuned is the one to build on. It matches
 SegFormer-B5 at a quarter of the time per photo.
 
@@ -57,6 +65,12 @@ to 518x392. AbsRel is the mean error as a share of the true depth.
 | the same, fine-tuned for 20 epochs | 32.6% | 7.4% | 2 ms |
 | Depth Anything V2 Base, metric outdoor, fine-tuned for 20 epochs | 30.9% | 6.6% | 4 ms |
 | Depth Anything V2 Large, metric outdoor, fine-tuned for 20 epochs | 26.5% | 4.9% | 10 ms |
+
+```bash
+kit fetch aerialmetric      # 40 GB
+kit prepare aerialmetric
+kit train depth --name depth-rel-s --relative --model depth-anything/Depth-Anything-V2-Small-hf
+```
 
 "Shape only" fits a scale and a shift to the true depth of each photo, so it
 scores the relief and not the height.
