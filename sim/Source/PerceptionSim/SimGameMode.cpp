@@ -36,6 +36,7 @@ void ASimGameMode::InitGame(const FString& MapName, const FString& Options, FStr
 		ACesium3DTileset* Tiles = World->SpawnActor<ACesium3DTileset>();
 		Tiles->SetCreatePhysicsMeshes(false);
 		Tiles->SetMaximumScreenSpaceError(C.ScreenSpaceError);
+		Tiles->SetActorLocationAndRotation(FVector(T.Shift.X, -T.Shift.Y, T.Shift.Z) * 100.0, FRotator(0.0, T.Turn, 0.0));
 		if (T.IonAsset)
 		{
 			Tiles->SetTilesetSource(ETilesetSource::FromCesiumIon);

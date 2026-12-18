@@ -15,6 +15,9 @@ case "$(uname -s)" in
             editor="$engine/Engine/Binaries/Linux/UnrealEditor" ;;
     *) echo "On Windows, open sim/PerceptionSim.uproject in the editor."; exit 1 ;;
 esac
+# A Cesium ion token, for tilesets that come from ion, is read from here if not already set.
+token="$HOME/.config/cesium-ion-token"
+[ -n "${CESIUM_ION_TOKEN:-}" ] || { [ -s "$token" ] && export CESIUM_ION_TOKEN="$(tr -d '[:space:]' < "$token")"; } || true
 case "${1:-}" in
     build) "$engine/Engine/Build/BatchFiles/$os/Build.sh" PerceptionSimEditor "$os" Development -project="$project" ;;
     run)   run="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2

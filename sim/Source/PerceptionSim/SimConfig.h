@@ -13,6 +13,10 @@ struct FSimTileset
 {
 	FString Url;        // file:///... or https://...
 	int64 IonAsset = 0; // or an asset on Cesium ion, with the token in CESIUM_ION_TOKEN
+	// For a mesh whose place on the map is only roughly known: meters east, north and up
+	// to move it, and degrees to turn it clockwise about the origin.
+	FVector Shift = FVector::ZeroVector;
+	double Turn = 0;
 };
 
 // Everything a run can change. It is read once from the JSON file named by -SimRun=FILE.

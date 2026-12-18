@@ -48,6 +48,12 @@ static FSimConfig Load()
 				FSimTileset T;
 				V->AsObject()->TryGetStringField(TEXT("url"), T.Url);
 				V->AsObject()->TryGetNumberField(TEXT("ion_asset"), T.IonAsset);
+				V->AsObject()->TryGetNumberField(TEXT("turn"), T.Turn);
+				const TArray<TSharedPtr<FJsonValue>>* S;
+				if (V->AsObject()->TryGetArrayField(TEXT("shift"), S) && S->Num() == 3)
+				{
+					T.Shift = FVector((*S)[0]->AsNumber(), (*S)[1]->AsNumber(), (*S)[2]->AsNumber());
+				}
 				C.Tilesets.Add(T);
 			}
 		}

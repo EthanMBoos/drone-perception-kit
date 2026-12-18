@@ -39,7 +39,9 @@ Everything about a run is in one JSON file, like `runs/example.json`:
 
 A tileset is `{"url": "file:///path/to/tileset.json"}` for a mesh on disk, or
 `{"ion_asset": 123}` for one on Cesium ion, with the token in the
-`CESIUM_ION_TOKEN` environment variable.
+`CESIUM_ION_TOKEN` environment variable or in `~/.config/cesium-ion-token`. A
+tileset can also take `"shift": [east, north, up]` in meters and `"turn"` in
+degrees, for a mesh whose place on the map is only roughly known.
 
 By hand: W S A D move, E Q go up and down, the arrow keys turn and tilt. A
 gamepad works too.
