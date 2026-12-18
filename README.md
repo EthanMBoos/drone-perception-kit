@@ -58,8 +58,10 @@ A finished run is copied back to look at, and to use here, with
 
 Optional. `sim/` is a small Unreal Engine project that flies a camera over a
 scene and hands each frame to the models, with the true depth beside it. It
-has only been run on a Mac. See
-[sim/README.md](sim/README.md).
+has only been run on a Mac. See [sim/README.md](sim/README.md).
+
+`notebooks/look.ipynb` is for looking at what a run saved: depth beside the
+truth, where the model is off, and where the labels are unsure.
 
 ## More
 

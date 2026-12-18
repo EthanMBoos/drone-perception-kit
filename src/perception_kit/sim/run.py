@@ -8,10 +8,10 @@ time: go to this pose, send the color image and the true depth. Unreal only rend
 route file and the choice of the next pose are all here, so a policy that steers
 the camera is a change to the loop at the bottom of this file.
 
-Each frame leaves NNNN.jpg to look at: the camera image, the true depth with distances
-written on it and, with models, the model's depth, where it is wrong, and its labels. The
-numbers are beside it: NNNN_color.jpg, NNNN_depth.npy (true meters, sky as infinity) and
-NNNN_guess.npy. frames.jsonl has one line per frame.
+Each frame leaves NNNN_color.jpg and NNNN_depth.npy (true meters, sky as infinity) and,
+with models, NNNN_guess.npy (the depth model's output as it came) and NNNN_labels.png.
+frames.jsonl has one line per frame. Nothing is scored here: notebooks/look.ipynb is for
+looking at a run.
 """
 
 import argparse
@@ -27,8 +27,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from perception_kit import REPO, view
-from perception_kit.train.metrics import fit_scale_shift
+from perception_kit import REPO
 
 Pose = list[float]  # east, north, up in meters from the origin, then heading and pitch in degrees
 
@@ -123,21 +122,6 @@ def stops(route: dict) -> Iterator[Pose]:
         yield along(poses, i * step)
 
 
-def guess_pictures(model, guess: np.ndarray, truth: np.ndarray, near: float, far: float) -> list:
-    """The model's depth in meters beside how far off it is, for a frame's panel."""
-    known = np.where(np.isfinite(truth), truth, 0)  # 0 means no measurement
-    caption = "model's depth"
-    if model.relative:
-        if (known > 0).sum() < 1000:
-            return []
-        # A relative model has no scale. Give it the scale and shift that fit this frame best.
-        guess, caption = fit_scale_shift(known, guess), "model's depth, scaled to fit the truth"
-    error = np.where(known > 0, np.abs(guess - truth), np.nan)
-    typical = float(np.nanmedian(error)) if (known > 0).any() else float("nan")
-    wrong = f"error: white 0 m, red 3 m. Median {typical:.1f} m"
-    return [(caption, view.depth(guess, near, far)), (wrong, view.shade(error, 0, 3, view.NONE_TO_LARGE))]
-
-
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("run", type=Path, help="a route file, such as sim/routes/example.json")
@@ -171,21 +155,14 @@ def main(argv: list[str] | None = None) -> None:
                 # Sky comes back as a huge number. Store it as infinity.
                 truth = np.where(depth > 60000, np.inf, depth)
                 np.save(a.out / f"{name}_depth.npy", truth.astype(np.float16))
-                near, far = (
-                    np.percentile(truth[np.isfinite(truth)], [2, 98]) if np.isfinite(truth).any() else (0, 1)
-                )
-                parts = [
-                    ("camera", Image.fromarray(color)),
-                    ("true depth: yellow near", view.depth(truth, near, far)),
-                ]
                 start = time.time()
                 if "guess" in models:
-                    guess = models["guess"](color)
-                    np.save(a.out / f"{name}_guess.npy", guess.astype(np.float16))
-                    parts += guess_pictures(models["guess"], guess, truth, near, far)
+                    np.save(a.out / f"{name}_guess.npy", models["guess"](color).astype(np.float16))
                 if "labels" in models:
-                    parts.append(("model's labels", models["labels"].picture(models["labels"](color))))
-                view.panel(parts).save(a.out / f"{name}.jpg", quality=92)
+                    # Each pixel is the number of its class, shown in that class's color.
+                    picture = Image.fromarray(models["labels"](color), "P")
+                    picture.putpalette([v for c in models["labels"].info["classes"] for v in c["color"]])
+                    picture.save(a.out / f"{name}_labels.png")
                 keys = ("east", "north", "up", "heading", "pitch")
                 line = dict(zip(keys, pose, strict=True)) | {"model_ms": round(1000 * (time.time() - start))}
                 log.write(json.dumps({"step": count} | line) + "\n")

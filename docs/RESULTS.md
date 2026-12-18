@@ -90,23 +90,24 @@ focal length away.
 
 ## Depth in the simulator, on the reconstructed park
 
-The park is a 3D model built from 245 of the Graz survey photos (240 were
-placed, at about 0.84 cm per pixel). The route in `sim/routes/park.json` flies
-it at 25 to 40 m, half looking down and half slanted. Run on a laptop CPU.
+A first look, not a benchmark. The park is a 3D model built from 245 of the Graz
+survey photos. The route in `sim/routes/park.json` flies it at 25 to 40 m, half
+looking down and half slanted. `notebooks/look.ipynb` shows every frame and
+makes the numbers below, and each rests on a choice it spells out.
 
-```bash
-kit park
-kit sim sim/routes/park.json --out runs/sim/park --depth runs/depth-small
-kit sim score runs/sim/park --relative
-```
+Depth Anything V2 Small, relative, as downloaded. Its output is given the scale
+and shift that fit each frame's true depth best, so this is the shape of the
+scene only. Error as a share of the true depth, median over the frames that are
+mostly on the mesh:
 
-Depth Anything V2 Small, relative, as downloaded, against the simulator's true
-depth, shape only, over the 72 of 79 frames that are mostly on the mesh: 2.5%
-median and 6.7% worst on one build of the park, and 2.6% and 11.1% on a second.
-The reconstruction does not come out the same twice, so the worst frame moves.
-Calling every pixel the frame's median depth, as if the ground were level, gives
-12.5%: 4.9% looking down and 20.8% slanted, where the model gives 2.1% and 3.3%.
+| View | Every pixel at the median depth | Model |
+|---|---|---|
+| Looking down | 4.9% | 2.1% |
+| Slanted | 20.8% | 3.3% |
 
-The 3D model is sharp from about 15 m up and smeared below that.
+The model is right about the ground and 1 to 3 m off on roofs. The
+reconstruction does not come out the same twice, so these move a little between
+builds. It is sharp from about 15 m up and smeared below that, and thin things
+such as fence poles are smoothed away, which makes it easier than a real photo.
 
-Not scored: segmentation. The simulator has no true labels.
+Not looked at with numbers: segmentation. The simulator has no true labels.

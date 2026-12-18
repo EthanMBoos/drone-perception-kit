@@ -26,6 +26,9 @@ when an experiment needs it, and update this section.
   logic goes in Python. It is a camera, not a drone simulator.
 - C++ in `sim/` follows Google's style (`sim/.clang-format`) and uses the
   standard library wherever Unreal does not require its own types.
+- Judging a model is still open. Commands do the mechanical steps and save
+  what they made; `notebooks/look.ipynb` is where results are looked at. Do not
+  turn a way of scoring into a command until it has been lived with.
 - Units are meters. A depth of 0 means no measurement. The simulator's depth
   files mark sky as infinity.
 - Before committing: `uv run ruff check . && uv run ruff format . && uv run pytest`.

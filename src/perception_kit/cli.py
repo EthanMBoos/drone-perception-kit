@@ -14,7 +14,6 @@ COMMANDS = {
     "train depth": ("train.depth:main", GPU, "score a depth model, or fine-tune it first"),
     "export": ("model.export:main", LAPTOP, "save a depth model from the hub as model.onnx"),
     "predict": ("model.predict:main", LAPTOP, "run an exported model on photos"),
-    "sim score": ("sim.score:main", LAPTOP, "score a run's depth guesses against the true depth"),
     "sim": ("sim.run:main", UNREAL, "fly a route in the simulator and run models on each frame"),
     "park": ("sim.park:main", LAPTOP, "build the Graz park as a scene for the simulator; needs Docker"),
 }

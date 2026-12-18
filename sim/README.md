@@ -27,10 +27,12 @@ That starts Unreal with no window and flies the route. `--window` shows the
 view. `--labels` and `--depth` each take an exported model's folder and run it
 on every frame.
 
-Each frame leaves one picture to look at, `0000.jpg` and so on: the camera
-image, the true depth with distances written on it, the model's depth, where
-that is wrong and by how many meters, and the model's labels. The numbers
-behind it are saved beside it.
+Each frame leaves the camera image, the true depth and what each model gave.
+Nothing is scored. To look at a run:
+
+```bash
+uv run --group look jupyter lab notebooks/look.ipynb
+```
 
 The example needs no data. It flies over a yard of colored boxes that the
 project builds itself, and is the check that the camera, the depth and the link
@@ -43,8 +45,8 @@ come from. A 3D model built from them looks like a drone photo from 20 m up.
 
 ```bash
 uv run kit park      # downloads 12.8 GB, then about 35 minutes; needs Docker
-uv run kit sim sim/routes/park.json --out runs/sim/park --depth runs/depth-small
-uv run kit sim score runs/sim/park --relative      # the depth guesses against the true depth
+uv run kit sim sim/routes/park.json --out runs/sim/park \
+    --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 ```
 
 The model is built on each computer. The dataset's license does not allow

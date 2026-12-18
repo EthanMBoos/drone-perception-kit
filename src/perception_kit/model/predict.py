@@ -62,7 +62,7 @@ class Model:
         if self.relative:
             # Larger is nearer, and there are no meters to write on it.
             return view.shade(-out, *np.percentile(-out, [2, 98])).resize(view.SIZE)
-        return view.depth(out, *np.percentile(out, [2, 98]))
+        return view.shade(out, *np.percentile(out, [2, 98])).resize(view.SIZE)
 
 
 def main(argv: list[str] | None = None) -> None:
