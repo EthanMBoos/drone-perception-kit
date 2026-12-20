@@ -1,0 +1,8 @@
+{
+  "folder": "graz_survey",
+  "archive": "survey.zip",
+  "first_photo": "DSC02080.JPG",
+  "photo_width": 6000,
+  "marker_sightings": "drone_dataset_3d_reconstruction/ground_control_points/marker_positions_in_images.txt",
+  "marker_positions": "drone_dataset_3d_reconstruction/ground_control_points/marker_positions_in_GT.txt"
+}

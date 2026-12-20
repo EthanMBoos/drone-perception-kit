@@ -67,8 +67,8 @@ every pixel.
 ```bash
 uv sync --group scene
 scripts/pace.sh cpu scripts/fetch.sh graz_survey
-HOURS=12 CPUS=24 scripts/pace.sh gpu h100 uv run kit scene
-scripts/pace.sh gpu uv run kit sim routes/park.json --out runs/sim/park \
+HOURS=12 CPUS=24 scripts/pace.sh gpu h100 uv run kit scene scenes/graz/build.json
+scripts/pace.sh gpu uv run kit sim scenes/graz/park.json --out runs/sim/park \
     --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 ```
 
@@ -84,7 +84,7 @@ The scene is one file, `scene.ply`. To fly around it in a browser, on any
 computer:
 
 ```bash
-uv run kit view --route routes/park.json
+uv run kit view --route scenes/graz/park.json
 ```
 
 [docs/SCENE.md](docs/SCENE.md) says why Graz, how the scene is built, and how it

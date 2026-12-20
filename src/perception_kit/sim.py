@@ -1,6 +1,6 @@
 """Fly a camera along a route through a scene, and run the models on what it sees.
 
-kit sim routes/park.json --out runs/sim/park \\
+kit sim scenes/graz/park.json --out runs/sim/park \\
     --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 
 The route file names the scene, the camera and the poses. The choice of the next pose is
@@ -55,7 +55,7 @@ def stops(route: dict) -> Iterator[Pose]:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("run", type=Path, help="a route file, such as routes/park.json")
+    p.add_argument("run", type=Path, help="a route file, such as scenes/graz/park.json")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--labels", help="an exported segmentation model")
     p.add_argument("--depth", help="an exported depth model")
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> None:
 
     run = json.loads(a.run.read_text())
     if not (DATA / run["scene"]).exists():
-        raise SystemExit(f"{DATA / run['scene']} is missing. For the park: kit scene")
+        raise SystemExit(f"{DATA / run['scene']} is missing. See scripts/fetch.sh.")
     scene = Scene(DATA / run["scene"])
     models = {k: Model(v) for k, v in (("labels", a.labels), ("guess", a.depth)) if v}
     a.out.mkdir(parents=True, exist_ok=True)

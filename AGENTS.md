@@ -21,8 +21,8 @@ when an experiment needs it, and update this section.
   by `perception_kit.model.export`. Preprocessing is inside the ONNX file, and
   `perception_kit.model.predict` runs it without PyTorch.
 - A scene is a gaussian splat in meters: east, north and up. `scene/build.py`
-  makes one from survey photos with COLMAP and gsplat, and knows only the Graz
-  survey. `scene/render.py` draws it from a camera pose, with the distance at
+  makes one from survey photos with COLMAP and gsplat. Each scene has a folder
+  in `scenes/` with its `build.json` and its routes; Graz is the only one. `scene/render.py` draws it from a camera pose, with the distance at
   every pixel. `sim.py` reads a route file, picks every pose and runs the
   models. It is a camera, not a drone simulator.
 - `kit scene` and `kit sim` need an NVIDIA GPU and `uv sync --group scene`.

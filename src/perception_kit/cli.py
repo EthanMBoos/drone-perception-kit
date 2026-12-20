@@ -10,7 +10,7 @@ COMMANDS = {
     "train seg": ("train.seg:main", GPU, "train and score a segmentation model, then export it"),
     "export": ("model.export:main", LAPTOP, "save a depth model from the hub as model.onnx"),
     "predict": ("model.predict:main", LAPTOP, "run an exported model on photos"),
-    "scene": ("scene.build:main", GPU, "build the Graz park as a 3D scene from its survey photos"),
+    "scene": ("scene.build:main", GPU, "build a 3D scene in meters from a survey's photos"),
     "sim": ("sim:main", GPU, "fly a camera along a route through a scene and run models on each frame"),
     "view": ("scene.view:main", LAPTOP, "look around a scene in the browser"),
 }

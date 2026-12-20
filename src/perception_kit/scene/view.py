@@ -1,6 +1,6 @@
 """Look around a scene in the browser.
 
-kit view --route routes/park.json
+kit view --route scenes/graz/park.json
 
 Serves one page, view.html, and the scene file to it. The page draws the scene with
 three.js on this computer's own graphics, so no NVIDIA GPU is needed. Anything else to

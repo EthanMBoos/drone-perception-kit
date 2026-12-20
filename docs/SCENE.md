@@ -73,9 +73,11 @@ laser saw the ground under them.
 
 ## Another scene
 
-The method does not change. Three things in `build.py` are particular to Graz:
-which photos are used, the format of the marker file, and the assumption that
-one camera took every photo. Photos with GPS can stand in for markers, less
+The method does not change. Each scene has a folder in `scenes/` with its
+routes and a `build.json`, which says what is particular to its survey: which
+photos are used and where the markers are listed. Two things are still Graz's in
+`build.py`: the format of the marker files, and the assumption that one camera
+took every photo. Photos with GPS can stand in for markers, less
 accurately. Logged drone poses do not replace COLMAP, because a splat needs the
 cameras placed to about a pixel, but they give the scale and make matching
 faster.
