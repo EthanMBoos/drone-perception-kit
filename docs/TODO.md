@@ -29,6 +29,8 @@ drone has from its altimeter, and learns the rest.
 - Render training frames from random spots in the scene, each with its true
   distances and the camera's height.
 - Train the small depth model with the height as an input.
+- Train it without the height too. The gap between the two is what the
+  altimeter buys. Do not trust that gap until it is measured on another scene.
 - Put noise on the height while training. An altimeter drifts.
 - Plot the error against height, and against how wrong the height is.
 - Test on the real survey photos, against COLMAP's distances. Leave those
