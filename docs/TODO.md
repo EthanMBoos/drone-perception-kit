@@ -17,37 +17,34 @@ an Orin NX (8 or 16 GB, 10 to 40 W), beside everything else on the drone. Larger
 models are for the ground: as the number to beat, and as teachers for the small
 one. Nothing here has been timed on a Jetson.
 
-Depth is not solved. Nothing here gives distances in meters yet. That is the job.
+## Where it stands
+
+One park in Graz is rebuilt, and a camera can fly through it. Segmentation
+works on photos like the ones it was trained on. Nothing gives distances in
+meters yet. That is the job.
+
+## The plan
 
 One picture cannot know its own scale: a small yard from close up looks like a
 large one from far away. So the model is told the camera's height, which a
 drone has from its altimeter, and learns the rest.
 
-## Depth in meters
+1. Take thousands of pictures from random spots in the scene, each with its
+   true distances and the camera's height.
+2. Train a small model on them to give the distance in meters at every pixel.
+3. Train it again without the height, to see how much the height helps.
+4. Find where it breaks: low and high, steep angles, a height that is a little
+   wrong.
+5. Test it on the real survey photos, which is the test that counts.
 
-- Score a `kit sim` run in meters. The downloaded models are the number to beat.
-- Render training frames from random spots in the scene, each with its true
-  distances and the camera's height.
-- Train the small depth model with the height as an input.
-- Train it without the height too. The gap between the two is what the
-  altimeter buys. Do not trust that gap until it is measured on another scene.
-- Put noise on the height while training. An altimeter drifts.
-- Plot the error against height, and against how wrong the height is.
-- Test on the real survey photos, against COLMAP's distances. Leave those
-  photos out of the scene first.
-- Test on a scene it never saw, then on that scene's real photos.
-- Near the ground, try two frames with the movement between them known.
+## After that
+
+- More scenes. One park is not enough to train on and test on, and none of the
+  results above mean much until they hold in a place the model never saw.
 - Time the models on a Jetson.
-
-## Scenes
-
-- Rebuild more scenes. One is not enough to train on and test on.
-- Host the finished scenes, so nobody has to rebuild them.
-
-## Labels
-
-- Test segmentation on a place it was not trained on.
-- Put true labels in a scene, from the labeled photos of the same park.
-- One small model for both labels and depth.
+- Near the ground, where height says less, try two frames with the movement
+  between them known.
+- Labels: test segmentation in a new place, and try one small model for both
+  labels and depth.
 
 The papers behind the models are in `paper/references/`. Read them first.
