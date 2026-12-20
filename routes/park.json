@@ -1,6 +1,6 @@
 {
-  "scene": "../../data/graz_survey/tiles/tileset.json",
-  "camera": {"width": 1008, "height": 672, "fov": 73.7, "lit": false},
+  "scene": "graz_survey/scene.ply",
+  "camera": {"width": 1008, "height": 672, "fov": 73.7},
   "route": {
     "speed": 4.0,
     "rate": 1.0,

@@ -5,15 +5,14 @@ description = "Depth estimation and semantic segmentation for drones, trained on
 readme = "README.md"
 requires-python = "==3.12.*"
 dependencies = [
-    "torch>=2.6",
+    "torch>=2.6,<2.10",  # gsplat does not build against a newer one
     "transformers>=4.50",
     "huggingface-hub",
     "numpy",
     "onnx",
     "onnxruntime",
     "pillow",
-    "scipy",  # trimesh needs it to save a textured mesh
-    "trimesh",
+    "scipy",
 ]
 
 [project.scripts]
@@ -23,6 +22,8 @@ kit = "perception_kit.cli:main"
 dev = ["pytest>=8", "ruff>=0.8"]
 # For notebooks/look.ipynb: uv run --group look jupyter lab notebooks/look.ipynb
 look = ["jupyterlab", "matplotlib"]
+# For kit scene and kit sim, which need an NVIDIA GPU: uv sync --group scene
+scene = ["gsplat==1.5.3", "ninja", "packaging", "pycolmap-cuda12>=4.2; sys_platform == 'linux'"]
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
@@ -30,6 +31,15 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "perception_kit"
+
+# gsplat compiles against CUDA 12.6 the first time it is used, so torch has to match.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
 
 [tool.ruff]
 line-length = 110

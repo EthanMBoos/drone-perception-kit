@@ -1,9 +1,0 @@
-Binaries/
-Intermediate/
-Saved/
-DerivedDataCache/
-*.xcworkspace
-.vscode/
-Content/
-# Cesium keeps downloaded tiles here.
-cesium-request-cache.sqlite*

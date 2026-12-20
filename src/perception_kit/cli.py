@@ -3,7 +3,7 @@
 import importlib
 import sys
 
-LAPTOP, GPU, UNREAL = "any computer", "a GPU", "a computer with Unreal"
+LAPTOP, GPU = "any computer", "a GPU"
 
 # Words after `kit`, the function that takes the rest, what it needs, and what it does.
 COMMANDS = {
@@ -14,15 +14,16 @@ COMMANDS = {
     "train depth": ("train.depth:main", GPU, "score a depth model in meters, or fine-tune it first"),
     "export": ("model.export:main", LAPTOP, "save a depth model from the hub as model.onnx"),
     "predict": ("model.predict:main", LAPTOP, "run an exported model on photos"),
-    "sim": ("sim.run:main", UNREAL, "fly a route in the simulator and run models on each frame"),
-    "park": ("sim.park:main", LAPTOP, "build the Graz park as a scene for the simulator; needs Docker"),
+    "scene": ("scene.build:main", GPU, "build the Graz park as a 3D scene from its survey photos"),
+    "sim": ("sim:main", GPU, "fly a camera along a route through a scene and run models on each frame"),
 }
 
 NOTES = """
 Add --help to any command for its options.
 
 "a GPU" means the full run needs one. `kit train seg` with small settings is the gut
-check that runs anywhere (see the README). On PACE, put scripts/pace.sh in front:
+check that runs anywhere (see the README). `kit scene` and `kit sim` need an NVIDIA GPU
+and `uv sync --group scene`. On PACE, put scripts/pace.sh in front:
 
   scripts/pace.sh gpu uv run kit train seg --name b0
 """
@@ -39,6 +40,6 @@ def main() -> None:
             return
     print("usage: kit COMMAND [options]\n")
     for name, (_, needs, what) in COMMANDS.items():
-        print(f"  {name:21} {needs:23} {what}")
+        print(f"  {name:21} {needs:13} {what}")
     print(NOTES)
     sys.exit(0 if not words or words[0] in ("-h", "--help") else 2)

@@ -1,4 +1,4 @@
-from perception_kit.sim.run import along, stops
+from perception_kit.sim import along, stops
 
 
 def test_along_follows_the_legs_and_turns_the_short_way():

@@ -60,14 +60,28 @@ scripts/pace.sh gpu uv run kit train seg --name b0
 A finished run is copied back to look at, and to use here, with
 `scripts/pace.sh pull NAME`. Setup and the rest: [docs/PACE.md](docs/PACE.md).
 
-## Simulator
+## Scene
 
-Optional. `sim/` is a small Unreal Engine project that flies a camera over a
-scene and hands each frame to the models, with the true depth beside it.
-Nothing is scored there yet. It has only been run on a Mac. See [sim/README.md](sim/README.md).
+A real place, rebuilt from drone survey photos as a 3D scene in meters. A camera
+can be put anywhere in it, and every picture comes with the true distance at
+every pixel.
 
-`notebooks/look.ipynb` is for looking at what a run saved: the depth model's
-picture beside the true depth, and the labels.
+```bash
+uv sync --group scene
+HOURS=12 CPUS=24 scripts/pace.sh gpu h100 uv run kit scene
+scripts/pace.sh gpu uv run kit sim routes/park.json --out runs/sim/park \
+    --labels runs/seg-dinov2-s-tune --depth runs/depth-small
+```
+
+`kit scene` builds the park in Graz. COLMAP works out where each photo was
+taken, surveyed markers set the scale, and gsplat trains a gaussian splat that
+is held to COLMAP's distances. `kit sim` flies a camera along a route through
+the scene and saves each frame with its true depth and what the models gave.
+Both need an NVIDIA GPU. Nothing is scored yet.
+
+`notebooks/look.ipynb` is for looking at what a run saved, on any computer.
+The scene is one file, `scene.ply`, which any gaussian splat viewer opens, such
+as [SuperSplat](https://superspl.at/editor) in a browser.
 
 ## More
 

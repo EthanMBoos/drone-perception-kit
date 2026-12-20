@@ -1,7 +1,7 @@
 """Download the datasets into DATA. Nothing is redistributed; each comes from its owner.
 
 kit fetch graz
-kit fetch graz_survey
+kit fetch graz_survey                     the survey photos that kit scene builds from
 kit fetch aerialmetric [--scenes 19]      the first 19 scenes; all of them without
 """
 

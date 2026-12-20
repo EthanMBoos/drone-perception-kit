@@ -15,6 +15,7 @@ The frame is resized to the size the model was exported at, whatever its shape.
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 
@@ -37,7 +38,10 @@ class Model:
         # An NVIDIA GPU if onnxruntime-gpu is installed in place of onnxruntime, else the CPU.
         have = onnxruntime.get_available_providers()
         providers = [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in have]
-        self.session = onnxruntime.InferenceSession(folder / "model.onnx", providers=providers)
+        # A cluster job is given a few of a node's cores. Asking for all of them is many times slower.
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else 0
+        self.session = onnxruntime.InferenceSession(folder / "model.onnx", options, providers=providers)
 
     def __call__(self, frame: np.ndarray) -> np.ndarray:
         """A class per pixel (uint8) or the depth model's output (float32), at the frame's own size."""

@@ -28,12 +28,15 @@ environment() {
     export HF_HOME="$ROOT/hf" # home is 30 GB; model weights go to scratch
     export PERCEPTION_KIT_DATA="$ROOT/data"
     export PERCEPTION_KIT_RUNS="$ROOT/runs"
+    # So that runs/NAME and data/NAME mean the same here as on a laptop.
+    ln -sfn "$ROOT/runs" "$REPO/runs"
+    ln -sfn "$ROOT/data" "$REPO/data"
 }
 
 # Queue `scripts/pace.sh ARGS` as a job. SBATCH holds the job's own options.
 submit() {
     local job
-    job="$(sbatch --parsable --cpus-per-task=8 "${SBATCH[@]}" \
+    job="$(sbatch --parsable --cpus-per-task="${CPUS:-8}" "${SBATCH[@]}" \
         --chdir="$REPO" --output="$ROOT/logs/%j.log" \
         --wrap="scripts/pace.sh $(printf '%q ' "$@")")"
     job="${job%%;*}" # --parsable can print "id;cluster"
@@ -65,7 +68,8 @@ gpu)
     case " $CARDS " in *" ${1:-none} "*) card="$1"; shift ;; esac
     [ $# -gt 0 ] || { echo "Nothing to run. See: scripts/pace.sh" >&2; exit 1; }
     # ICE caps the GPU time a user has reserved at once, so a short limit lets
-    # more jobs run side by side. HOURS=8 scripts/pace.sh gpu ... for a long one.
+    # more jobs run side by side. HOURS=8 scripts/pace.sh gpu ... for a long one,
+    # and CPUS=24 for one that needs more than 8 cores.
     # The partition must be named. Otherwise ICE adds partitions with no
     # matching node and the job stays at BadConstraints.
     SBATCH=(--job-name="kit-$card" --partition=ice-gpu --constraint="gpu-$card"
@@ -84,11 +88,13 @@ install)
         curl -LsSf https://astral.sh/uv/install.sh |
             env UV_INSTALL_DIR="$ROOT/uv/bin" UV_NO_MODIFY_PATH=1 sh
     fi
-    uv sync
+    uv sync --group scene
     echo "Setup done. Everything is under $ROOT"
     ;;
 run)
     nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || true
+    # gsplat compiles its CUDA code the first time kit scene or kit sim uses it.
+    module load cuda/12.6.1 gcc/12.3.0 2>/dev/null || true
     "$@"
     ;;
 *)
