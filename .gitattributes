@@ -1,0 +1,2 @@
+# Keep the notebook, with its saved pictures, out of GitHub's language bar.
+*.ipynb linguist-documentation
