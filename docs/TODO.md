@@ -54,6 +54,19 @@ next, in this order. `docs/DATASETS.md` has the details.
 Both are flown higher than Graz. Nothing found so far has survey photos from
 below about 45 m.
 
+## Newer and bigger models
+
+The two models in use are the small ones of the last generation: DINOv2 small
+for labels and Depth Anything V2 small for depth. Both have a newer generation
+(DINOv3, Depth Anything 3). This is its own line of work, beside the plan
+above.
+
+1. Run the newer models as they come, at their larger sizes, on the same
+   pictures. Do not hold them to what fits on a Jetson.
+2. Compare them with what is here now, for labels and for depth.
+3. If the big ones are much better, find how to get that onto the drone: train
+   a small model to copy a big one, or shrink the big one.
+
 ## After that
 
 - Time the models on a Jetson.
