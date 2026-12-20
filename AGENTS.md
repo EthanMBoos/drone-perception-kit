@@ -39,8 +39,11 @@ Two things are fixed, because they are other people's terms:
 
 - No Google map tiles as a scene. Their terms bar running a model on them.
 - Datasets are downloaded from their owners by `scripts/fetch.sh`. None is committed
-  or redistributed, and nothing built from them is committed either. All so far
-  are licensed for non-commercial use only.
+  or redistributed. Two things built from the Graz photos are public: the
+  scene, on Hugging Face behind a non-commercial gate, and the few small
+  pictures saved in `notebooks/look.ipynb`. Whatever shows them credits the
+  Semantic Drone Dataset, as its license asks. All datasets so far are licensed
+  for non-commercial use only.
 
 Say what was run on PACE and what was not.
 
