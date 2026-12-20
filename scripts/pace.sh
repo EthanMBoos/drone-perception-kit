@@ -2,13 +2,19 @@
 # Run on Georgia Tech PACE ICE. See docs/PACE.md.
 #
 #   scripts/pace.sh setup                  install uv and the environment, as a job on a CPU node
-#   scripts/pace.sh cpu CMD...             run CMD as a job on a CPU node (downloads, preparing data)
-#   scripts/pace.sh gpu [CARD] CMD...      run CMD as a job on a GPU node
+#   scripts/pace.sh cpu [options] CMD...   run CMD as a job on a CPU node (downloads)
+#   scripts/pace.sh gpu [options] CMD...   run CMD as a job on a GPU node
 #   scripts/pace.sh results                one line per finished run
 #   scripts/pace.sh pull NAME              from a laptop: copy runs/NAME there to runs/NAME here
 #
-# CARD is l40s (default), h100, h200, a100 or v100. Run these on a login node.
-# Each job's log is in scratch. One more runs inside a job, on its node:
+# The options come before CMD:
+#
+#   --hours N     the job's time limit; 4 on a CPU node and 2 on a GPU node without it
+#   --cpus N      cores; 8 without it
+#   --card NAME   the GPU: l40s (default), h100, h200, a100 or v100
+#
+# Run these on a login node. Each job's log is in scratch. One more runs inside a job,
+# on its node:
 #
 #   scripts/pace.sh run CMD...             run CMD with the environment set
 set -euo pipefail
@@ -36,7 +42,7 @@ environment() {
 # Queue `scripts/pace.sh ARGS` as a job. SBATCH holds the job's own options.
 submit() {
     local job
-    job="$(sbatch --parsable --cpus-per-task="${CPUS:-8}" "${SBATCH[@]}" \
+    job="$(sbatch --parsable --cpus-per-task="$cpus" "${SBATCH[@]}" \
         --chdir="$REPO" --output="$ROOT/logs/%j.log" \
         --wrap="scripts/pace.sh $(printf '%q ' "$@")")"
     job="${job%%;*}" # --parsable can print "id;cluster"
@@ -54,26 +60,35 @@ if [ "$command" = pull ]; then
     exit
 fi
 environment
+# The options of cpu and gpu. The first word that is not one starts the command to run.
+hours="" cpus=8 card=l40s
+while [[ "${1:-}" == --* ]]; do
+    case "$1" in
+    --hours) hours="$2" ;;
+    --cpus) cpus="$2" ;;
+    --card) card="$2" ;;
+    *) echo "No option called $1. See: scripts/pace.sh" >&2; exit 1 ;;
+    esac
+    shift 2
+done
 case "$command" in
 setup)
     SBATCH=(--job-name=kit-setup --mem=32G --time=01:00:00)
     submit install
     ;;
 cpu)
-    SBATCH=(--job-name=kit-cpu --mem=64G --time="${HOURS:-4}:00:00")
+    SBATCH=(--job-name=kit-cpu --mem=64G --time="${hours:-4}:00:00")
     submit run "$@"
     ;;
 gpu)
-    card=l40s
-    case " $CARDS " in *" ${1:-none} "*) card="$1"; shift ;; esac
+    case " $CARDS " in *" $card "*) ;; *) echo "No card called $card. One of: $CARDS" >&2; exit 1 ;; esac
     [ $# -gt 0 ] || { echo "Nothing to run. See: scripts/pace.sh" >&2; exit 1; }
     # ICE caps the GPU time a user has reserved at once, so a short limit lets
-    # more jobs run side by side. HOURS=8 scripts/pace.sh gpu ... for a long one,
-    # and CPUS=24 for one that needs more than 8 cores.
+    # more jobs run side by side.
     # The partition must be named. Otherwise ICE adds partitions with no
     # matching node and the job stays at BadConstraints.
     SBATCH=(--job-name="kit-$card" --partition=ice-gpu --constraint="gpu-$card"
-        --gres=gpu:1 --mem=64G --time="${HOURS:-2}:00:00")
+        --gres=gpu:1 --mem=64G --time="${hours:-2}:00:00")
     submit run "$@"
     ;;
 results)

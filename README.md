@@ -67,7 +67,8 @@ every pixel.
 ```bash
 uv sync --group scene
 scripts/pace.sh cpu scripts/fetch.sh graz_survey
-HOURS=12 CPUS=24 scripts/pace.sh gpu h100 uv run kit scene scenes/graz/build.json
+scripts/pace.sh gpu --card h100 --hours 12 --cpus 24 \
+    uv run kit scene scenes/graz/build.json
 scripts/pace.sh gpu uv run kit sim scenes/graz/park.json --out runs/sim/park \
     --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 ```

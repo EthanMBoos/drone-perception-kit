@@ -17,8 +17,8 @@ scripts/pace.sh results
 
 Each command queues a job, returns at once, and prints the path of its log.
 Wait for a job to finish before queuing the step that needs it. `squeue --me` shows
-`PD` for waiting and `R` for running. `gpu` takes a card name first, as in
-`scripts/pace.sh gpu h100 uv run ...`.
+`PD` for waiting and `R` for running. A job's options come before its command:
+`scripts/pace.sh gpu --card h100 --hours 12 --cpus 24 uv run ...`.
 
 ## Getting a run back
 
