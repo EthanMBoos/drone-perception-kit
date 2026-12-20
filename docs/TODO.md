@@ -42,7 +42,6 @@ drone has from its altimeter, and learns the rest.
 ## Scenes
 
 - Rebuild more scenes. One is not enough to train on and test on.
-- Put the laser check of a scene in the kit (see `docs/SCENE.md`).
 - Host the finished scenes, so nobody has to rebuild them.
 
 ## Labels

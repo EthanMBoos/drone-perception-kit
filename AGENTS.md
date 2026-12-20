@@ -22,7 +22,8 @@ when an experiment needs it, and update this section.
   `perception_kit.model.predict` runs it without PyTorch.
 - A scene is a gaussian splat in meters: east, north and up. `scene/build.py`
   makes one from survey photos with COLMAP and gsplat. Each scene has a folder
-  in `scenes/` with its `build.json` and its routes; Graz is the only one. `scene/render.py` draws it from a camera pose, with the distance at
+  in `scenes/` with its `build.json` and its routes; Graz is the only one. Its `check.py`
+  grades a run against the survey's laser scans. `scene/render.py` draws it from a camera pose, with the distance at
   every pixel. `sim.py` reads a route file, picks every pose and runs the
   models. It is a camera, not a drone simulator.
 - `kit scene` and `kit sim` need an NVIDIA GPU and `uv sync --group scene`.

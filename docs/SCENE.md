@@ -55,21 +55,34 @@ Three measurements, each against something the step before it did not use:
 |---|---|---|
 | Where the 11 markers land | Their surveyed positions | 4 cm, worst 5.5 cm |
 | COLMAP's points | The laser scans | a median 2.4 cm away |
-| Distance drawn from the splat, per pixel | The laser scans, drawn into the same view | a median 4 to 6 cm off, 83 to 92% of pixels within 25 cm |
+| Distance drawn from the splat, per pixel | The laser scans, drawn into the same view | a median 4.7 cm off, 92% of pixels within 25 cm, 2.3% off by over 1 m |
 
 For the last one a camera is put in the scene, the laser points are drawn into
 its view, and each pixel that a laser point lands on is compared with the
 distance the splat gives there. Trees count against the splat, because the
 laser saw the ground under them.
 
+`scenes/graz/check.py` does that for a `kit sim` run, and the row above is the
+run along `scenes/graz/park.json`. It needs the survey download for the scans
+and no GPU:
+
+```bash
+uv run --with laspy scenes/graz/check.py runs/sim/park
+```
+
+The route looks down from 25 m and up. Drawn from where some of the survey
+photos were taken, 83% of pixels were within 25 cm and 10% were off by over
+1 m. The script does not do that one.
+
+Only Graz has this check, because its survey came with laser scans.
+
 ## What the check does not show
 
 - The strength of the distance hold and the rules for dropping blobs were
-  picked by looking at the laser scores and at the scene. A second scene with its own scans, built with the same
-  settings, would be the clean test.
+  picked by looking at the laser scores and at the scene. A second scene with
+  its own scans, built with the same settings, would be the clean test.
 - The markers and the scans come from one survey. An error in that survey
   would not show up.
-- The laser check is not in the kit yet.
 
 ## Another scene
 
