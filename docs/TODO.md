@@ -19,18 +19,34 @@ one. Nothing here has been timed on a Jetson.
 
 Depth is not solved. Nothing here gives distances in meters yet. That is the job.
 
-- Score a simulator run for depth in meters.
-- Find out how good the best downloaded models are at it.
-- Rebuild more scenes. One is not enough to train on and test on.
-- Render training frames from them and train a small depth model.
-- Test it on a scene it never saw, then on that scene's real photos.
-- Try one photo against several photos with the drone's movement known.
+One picture cannot know its own scale: a small yard from close up looks like a
+large one from far away. So the model is told the camera's height, which a
+drone has from its altimeter, and learns the rest.
+
+## Depth in meters
+
+- Score a `kit sim` run in meters. The downloaded models are the number to beat.
+- Render training frames from random spots in the scene, each with its true
+  distances and the camera's height.
+- Train the small depth model with the height as an input.
+- Put noise on the height while training. An altimeter drifts.
+- Plot the error against height, and against how wrong the height is.
+- Test on the real survey photos, against COLMAP's distances. Leave those
+  photos out of the scene first.
+- Test on a scene it never saw, then on that scene's real photos.
+- Near the ground, try two frames with the movement between them known.
 - Time the models on a Jetson.
 
-After that:
+## Scenes
+
+- Rebuild more scenes. One is not enough to train on and test on.
+- Put the laser check of a scene in the kit (see `docs/SCENE.md`).
+- Host the finished scenes, so nobody has to rebuild them.
+
+## Labels
 
 - Test segmentation on a place it was not trained on.
+- Put true labels in a scene, from the labeled photos of the same park.
 - One small model for both labels and depth.
-- True labels in a scene.
 
 The papers behind the models are in `paper/references/`. Read them first.

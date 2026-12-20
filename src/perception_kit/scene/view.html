@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>kit view</title>
+<style>
+  body { margin: 0; background: #111; color: #ddd; font: 13px system-ui; }
+  canvas { display: block; }
+  #note { position: fixed; left: 12px; top: 10px; }
+</style>
+<div id="note">loading</div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+    "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
+
+const note = document.getElementById("note");
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+document.body.append(renderer.domElement);
+
+// The scene is in meters: x east, y north, z up.
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 2000);
+camera.up.set(0, 0, 1);
+camera.position.set(-60, -80, 60);
+const controls = new OrbitControls(camera, renderer.domElement);
+Object.assign(window, { camera, controls });  // to move the view from the console
+
+const scene = new THREE.Scene();
+scene.add(new SparkRenderer({ renderer }));
+scene.add(new SplatMesh({
+  url: "scene.ply",
+  lod: true,
+  onProgress: (e) => { note.textContent = `loading ${Math.round(100 * e.loaded / e.total)}%`; },
+  onLoad: () => { note.textContent = "drag to orbit, right drag to pan, scroll to zoom"; },
+}));
+
+// The route, if `kit view` was given one, as a line with a dot at each pose.
+const route = await fetch("route.json").then((r) => (r.ok ? r.json() : null));
+if (route) {
+  const points = route.route.poses.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+  const path = new THREE.BufferGeometry().setFromPoints(points);
+  scene.add(new THREE.Line(path, new THREE.LineBasicMaterial({ color: 0xff5533 })));
+  scene.add(new THREE.Points(path, new THREE.PointsMaterial({ color: 0xff5533, size: 2 })));
+}
+
+function fit() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", fit);
+fit();
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>

@@ -16,6 +16,7 @@ COMMANDS = {
     "predict": ("model.predict:main", LAPTOP, "run an exported model on photos"),
     "scene": ("scene.build:main", GPU, "build the Graz park as a 3D scene from its survey photos"),
     "sim": ("sim:main", GPU, "fly a camera along a route through a scene and run models on each frame"),
+    "view": ("scene.view:main", LAPTOP, "look around a scene in the browser"),
 }
 
 NOTES = """

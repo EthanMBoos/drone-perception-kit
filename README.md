@@ -80,8 +80,15 @@ the scene and saves each frame with its true depth and what the models gave.
 Both need an NVIDIA GPU. Nothing is scored yet.
 
 `notebooks/look.ipynb` is for looking at what a run saved, on any computer.
-The scene is one file, `scene.ply`, which any gaussian splat viewer opens, such
-as [SuperSplat](https://superspl.at/editor) in a browser.
+The scene is one file, `scene.ply`. To fly around it in a browser, on any
+computer:
+
+```bash
+uv run kit view --route routes/park.json
+```
+
+[docs/SCENE.md](docs/SCENE.md) says why Graz, how the scene is built, and how it
+was checked against laser scans.
 
 ## More
 

@@ -15,6 +15,11 @@ from PIL import Image
 STEPS = 60_000
 HOLD = 0.1  # the weight of the distance part of the loss
 POINTS = 2_000_000  # how many of COLMAP's points the splat starts from
+# Gaussians dropped when training ends. Each kind is something no photo pinned down.
+REACH = 2  # meters from COLMAP's nearest point: farther is sky
+EDGE = 20  # meters along the ground from the nearest photo: farther was only seen from the side
+BIG = 1.0  # meters across: larger is a smear
+FAINT = 0.05  # opacity: less draws nothing
 RATES = {"means": 1.6e-4, "scales": 5e-3, "quats": 1e-3, "opacities": 5e-2, "sh0": 2.5e-3, "shN": 2.5e-3 / 20}
 
 
@@ -76,8 +81,23 @@ def splat(photos: Path, dense: Path, to_meters: tuple, out: Path) -> None:
     # Start from COLMAP's dense points, each a small dull ball the color of its point.
     point = np.dtype("<f4, <f4, <f4, <f4, <f4, <f4, u1, u1, u1")  # place, facing, color
     cloud = np.fromfile(dense / "fused.ply", point, offset=ply_start(dense / "fused.ply"))
-    cloud = cloud[np.random.default_rng(0).choice(len(cloud), min(POINTS, len(cloud)), replace=False)]
     points = scale * np.c_[cloud["f0"], cloud["f1"], cloud["f2"]] @ turn.T + shift
+    # The 1 m cells within REACH of a point. COLMAP has no points in the sky, and the
+    # gaussians that end up there to color it sit between the camera and the ground.
+    corner = torch.tensor(points.min(0) - REACH - 1, dtype=torch.float32, device="cuda")
+    cells = torch.zeros(*np.ceil(np.ptp(points, 0) + 2 * REACH + 2).astype(int), device="cuda")
+    cells[tuple(torch.tensor(points, device="cuda").sub(corner).long().T)] = 1
+    cells = F.max_pool3d(cells[None, None], 2 * REACH + 1, 1, REACH)[0, 0] > 0
+    span = torch.tensor(cells.shape, device="cuda")
+
+    def stray(means: torch.Tensor) -> torch.Tensor:
+        cell = torch.floor(means - corner).long()
+        inside = ((cell >= 0) & (cell < span)).all(1)
+        inside[inside.clone()] = cells[tuple(cell[inside].T)]
+        return ~inside
+
+    chosen = np.random.default_rng(0).choice(len(cloud), min(POINTS, len(cloud)), replace=False)
+    cloud, points = cloud[chosen], points[chosen]
     gap = np.sqrt((cKDTree(points).query(points, 4)[0][:, 1:] ** 2).mean(1))  # to the nearest three
     rgb = torch.from_numpy(np.c_[cloud["f6"], cloud["f7"], cloud["f8"]] / 255.0)
     colors = torch.zeros(len(points), 16, 3)
@@ -151,14 +171,21 @@ def splat(photos: Path, dense: Path, to_meters: tuple, out: Path) -> None:
                 flush=True,
             )
 
+    means = splats["means"].detach()
+    keep = ~stray(means)
+    flown = cKDTree(centers[:, :2].cpu().numpy())
+    keep &= torch.tensor(flown.query(means[:, :2].cpu().numpy())[0] <= EDGE, device="cuda")
+    keep &= torch.exp(splats["scales"]).amax(1) <= BIG
+    keep &= torch.sigmoid(splats["opacities"]) >= FAINT
+    print(f"kept {int(keep.sum())} of {len(keep)} gaussians")
     out.parent.mkdir(parents=True, exist_ok=True)
     export_splats(
-        splats["means"],
-        splats["scales"],
-        splats["quats"],
-        splats["opacities"],
-        splats["sh0"],
-        splats["shN"],
+        splats["means"][keep],
+        splats["scales"][keep],
+        splats["quats"][keep],
+        splats["opacities"][keep],
+        splats["sh0"][keep],
+        splats["shN"][keep],
         format="ply",
         save_to=str(out),
     )
