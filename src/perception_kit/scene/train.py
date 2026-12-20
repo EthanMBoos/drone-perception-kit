@@ -86,8 +86,10 @@ def splat(photos: Path, dense: Path, to_meters: tuple, out: Path) -> None:
     # gaussians that end up there to color it sit between the camera and the ground.
     corner = torch.tensor(points.min(0) - REACH - 1, dtype=torch.float32, device="cuda")
     cells = torch.zeros(*np.ceil(np.ptp(points, 0) + 2 * REACH + 2).astype(int), device="cuda")
-    cells[tuple(torch.tensor(points, device="cuda").sub(corner).long().T)] = 1
-    cells = F.max_pool3d(cells[None, None], 2 * REACH + 1, 1, REACH)[0, 0] > 0
+    at = tuple(torch.tensor(points, device="cuda").sub(corner).long().T)
+    cells.index_put_(at, torch.ones(len(points), device="cuda"), accumulate=True)
+    # A cell with one or two points is COLMAP's own mistake, not a surface.
+    cells = F.max_pool3d((cells >= 3).float()[None, None], 2 * REACH + 1, 1, REACH)[0, 0] > 0
     span = torch.tensor(cells.shape, device="cuda")
 
     def stray(means: torch.Tensor) -> torch.Tensor:
