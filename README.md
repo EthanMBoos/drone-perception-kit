@@ -76,9 +76,9 @@ scripts/pace.sh gpu uv run kit sim routes/park.json --out runs/sim/park \
 `scripts/fetch_scene.sh` downloads the park in Graz already built, 1 GB, and
 skips the first two lines. `kit scene` builds it: COLMAP works out where each
 photo was taken, surveyed markers set the scale, and gsplat trains a gaussian
-splat that is held to COLMAP's distances. `kit sim` flies a camera along a route through
-the scene and saves each frame with its true depth and what the models gave.
-Both need an NVIDIA GPU. Nothing is scored yet.
+splat that is held to COLMAP's distances. `kit sim` flies a camera along a
+route through the scene and saves each frame with its true depth and what the
+models gave. Both need an NVIDIA GPU. Nothing is scored yet.
 
 `notebooks/look.ipynb` is for looking at what a run saved, on any computer.
 The scene is one file, `scene.ply`. To fly around it in a browser, on any
