@@ -7,7 +7,6 @@ LAPTOP, GPU = "any computer", "a GPU"
 
 # Words after `kit`, the function that takes the rest, what it needs, and what it does.
 COMMANDS = {
-    "prepare graz": ("data.graz:main", LAPTOP, "shrink the labeled photos into one array"),
     "train seg": ("train.seg:main", GPU, "train and score a segmentation model, then export it"),
     "export": ("model.export:main", LAPTOP, "save a depth model from the hub as model.onnx"),
     "predict": ("model.predict:main", LAPTOP, "run an exported model on photos"),

@@ -1,1 +1,1 @@
-"""Download datasets and prepare them for training."""
+"""Read the datasets for training."""

@@ -1,9 +1,10 @@
 """The Semantic Drone Dataset from TU Graz: 400 photos from 5 to 30 m, looking down.
 
-kit prepare graz --width 1536     # writes DATA/graz/1536.npz
+The photos are 6000x4000 and the labels are colors. Training reads them through `load`,
+which shrinks them and turns the colors into class numbers once per width, and keeps the
+result as DATA/graz/WIDTH.npz.
 """
 
-import argparse
 import csv
 import io
 import zipfile
@@ -41,6 +42,8 @@ GROUPS = {
 def prepare(width: int) -> None:
     """Resize the 6000x4000 photos and their labels, and store them as arrays."""
     height = width * 2 // 3
+    if not (DATA / "graz" / "semantic_drone_dataset.zip").exists():
+        raise SystemExit("Run scripts/fetch.sh graz first.")
     z = zipfile.ZipFile(DATA / "graz" / "semantic_drone_dataset.zip")
     files = [i.filename for i in z.infolist()]
     rows = list(
@@ -74,6 +77,8 @@ def load(width: int):
     Neighboring photos overlap, so a random split would leak. The photos are taken in
     order along the flight; every fifth block of 20 is held out.
     """
+    if not (DATA / "graz" / f"{width}.npz").exists():
+        prepare(width)
     d = np.load(DATA / "graz" / f"{width}.npz")
     test = (np.arange(len(d["images"])) // 20) % 5 == 4
     return d["images"], d["labels"], [str(n) for n in d["names"]], test
@@ -81,9 +86,3 @@ def load(width: int):
 
 def group_of(names: list[str]) -> np.ndarray:
     return np.array([next(g for g, (_, members) in enumerate(GROUPS.items()) if n in members) for n in names])
-
-
-def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--width", type=int, default=1536)
-    prepare(parser.parse_args(argv).width)

@@ -19,7 +19,6 @@ on small photos, which takes a few minutes and scores poorly.
 uv sync
 uv run pytest
 scripts/fetch.sh graz          # 4 GB
-uv run kit prepare graz --width 768
 uv run kit train seg --name gut --width 768 --crop 384 --epochs 2
 ```
 

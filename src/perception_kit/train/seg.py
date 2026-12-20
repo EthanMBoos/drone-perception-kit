@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--model", default="nvidia/segformer-b0-finetuned-ade-512-512")
     p.add_argument("--frozen", action="store_true", help="freeze the model and train a head on it")
     p.add_argument("--tune", action="store_true", help="a backbone with a head, both trained")
-    p.add_argument("--width", type=int, default=1536, help="which prepared array to use")
+    p.add_argument("--width", type=int, default=1536, help="the photos are shrunk to this width")
     p.add_argument("--crop", type=int, default=768)
     p.add_argument("--epochs", type=int, default=60)
     p.add_argument("--batch", type=int, default=8)

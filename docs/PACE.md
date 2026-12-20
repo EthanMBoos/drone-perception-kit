@@ -11,7 +11,6 @@ git clone https://github.com/EthanMBoos/drone-perception-kit.git ~/drone-percept
 cd ~/drone-perception-kit
 scripts/pace.sh setup
 scripts/pace.sh cpu scripts/fetch.sh graz
-scripts/pace.sh cpu uv run kit prepare graz
 scripts/pace.sh gpu uv run kit train seg --name b0
 scripts/pace.sh results
 ```
