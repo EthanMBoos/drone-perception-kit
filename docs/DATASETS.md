@@ -9,6 +9,26 @@ Each row says what was seen in the files, not what the paper claims.
 
 Both are licensed for non-commercial use.
 
+## What a survey needs
+
+Photos alone give a scene the right shape and no size. COLMAP's result has no
+units, for any dataset. Something measured in meters has to come with the
+photos, so a survey is only usable here if it has one of these:
+
+- Surveyed markers: points on the ground with measured positions. Good to
+  about a centimeter. Graz has these.
+- GPS in each photo. About a meter off, which is fine over a few hundred
+  meters and poor over a small yard. RTK GPS is good to centimeters.
+- The drone's logged positions, which do the same job as GPS.
+- A second sensor on the drone, such as a lidar.
+- Failing all of those, one known length in the scene, such as a building's.
+
+It also needs photos that overlap heavily, taken of things that stand still.
+
+A second measurement that the build does not use is what makes a scene
+checkable. Graz has laser scans for that (see `docs/SCENE.md`). A scene
+without one can be built, and cannot be graded.
+
 ## Next scenes
 
 Not downloaded in full and not built yet, in the order to try them.
