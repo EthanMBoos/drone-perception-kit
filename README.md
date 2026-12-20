@@ -1,12 +1,11 @@
 # drone-perception-kit
 
-Depth estimation and semantic segmentation for drones, on open data. This phase
-tries many models and datasets to find the ones worth building on.
+Depth estimation and semantic segmentation for drones, on open data.
 
 Where it stands: segmentation trains and scores well on photos from the flights
 it was trained on, and has not been tried anywhere else. Depth is not learned
-yet. The depth models here either give no distances or are about a third off.
-That is the next thing to work on.
+yet. The depth model here is a download that gives no distances. That is the
+next thing to work on.
 
 Every step is a `kit` command. `uv run kit` lists them, and says which need a
 GPU.
@@ -19,7 +18,7 @@ on small photos, which takes a few minutes and scores poorly.
 ```bash
 uv sync
 uv run pytest
-uv run kit fetch graz          # 4 GB
+scripts/fetch.sh graz          # 4 GB
 uv run kit prepare graz --width 768
 uv run kit train seg --name gut --width 768 --crop 384 --epochs 2
 ```
@@ -68,13 +67,14 @@ every pixel.
 
 ```bash
 uv sync --group scene
+scripts/pace.sh cpu scripts/fetch.sh graz_survey
 HOURS=12 CPUS=24 scripts/pace.sh gpu h100 uv run kit scene
 scripts/pace.sh gpu uv run kit sim routes/park.json --out runs/sim/park \
     --labels runs/seg-dinov2-s-tune --depth runs/depth-small
 ```
 
-`scripts/fetch_scene.sh` downloads the park in Graz already built, 1 GB, and
-skips the first two lines. `kit scene` builds it: COLMAP works out where each
+`scripts/fetch.sh graz_scene` downloads the park in Graz already built, 1 GB,
+and skips the first three lines. `kit scene` builds it: COLMAP works out where each
 photo was taken, surveyed markers set the scale, and gsplat trains a gaussian
 splat that is held to COLMAP's distances. `kit sim` flies a camera along a
 route through the scene and saves each frame with its true depth and what the

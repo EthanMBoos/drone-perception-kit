@@ -27,7 +27,6 @@ import numpy as np
 from PIL import Image
 
 from perception_kit import DATA
-from perception_kit.data import fetch
 
 ROOT = DATA / "graz_survey"
 WORK = ROOT / "colmap"
@@ -120,12 +119,13 @@ def to_meters() -> tuple[float, np.ndarray, np.ndarray]:
 
 
 def main(argv: list[str] | None = None) -> None:
-    p = argparse.ArgumentParser(description="download 12.8 GB, then about 7 hours on a GPU")
+    p = argparse.ArgumentParser(description="about 7 hours on a GPU")
     p.add_argument("--out", type=Path, default=ROOT / "scene.ply")
     a = p.parse_args(argv)
     from perception_kit.scene import train
 
-    fetch.graz_survey()
+    if not (ROOT / "survey.zip").exists():
+        raise SystemExit("Run scripts/fetch.sh graz_survey first.")
     photos()
     colmap()
     train.splat(WORK / "train", WORK / "dense", to_meters(), a.out)

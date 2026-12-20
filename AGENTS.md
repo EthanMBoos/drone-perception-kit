@@ -10,8 +10,8 @@ This is how the repo is laid out today. None of it is fixed: change the layout
 when an experiment needs it, and update this section.
 
 - Write the simple, direct version. No abstractions, options or tests for needs
-  that do not exist yet. `kit train seg` knows only the Graz photos and
-  `kit train depth` only AerialMetric; leave that until a second dataset is used.
+  that do not exist yet. `kit train seg` knows only the Graz
+  photos; leave that until a second dataset is used.
 - Steps are `kit` commands, listed in `src/perception_kit/cli.py` with what each
   needs (any computer or a GPU). Code is grouped by stage: `data/`, `train/`,
   `model/`, `scene/`, and `sim.py`.
@@ -38,7 +38,7 @@ when an experiment needs it, and update this section.
 Two things are fixed, because they are other people's terms:
 
 - No Google map tiles as a scene. Their terms bar running a model on them.
-- Datasets are downloaded from their owners by `kit fetch`. None is committed
+- Datasets are downloaded from their owners by `scripts/fetch.sh`. None is committed
   or redistributed, and nothing built from them is committed either. All so far
   are licensed for non-commercial use only.
 

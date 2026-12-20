@@ -21,15 +21,3 @@ def merge(cm: np.ndarray, group: np.ndarray, groups: int) -> np.ndarray:
     out = np.zeros((groups, groups), np.int64)
     np.add.at(out, (group[:, None], group[None, :]), cm)
     return out
-
-
-def depth_errors(truth: np.ndarray, pred: np.ndarray) -> dict:
-    """truth and pred in meters; truth <= 0 marks a pixel with no measurement."""
-    keep = truth > 0
-    t, p = truth[keep], np.maximum(pred[keep], 1e-6)
-    ratio = np.maximum(t / p, p / t)
-    return {
-        "abs_rel": float((np.abs(p - t) / t).mean()),
-        "mae_m": float(np.abs(p - t).mean()),
-        "delta1": float((ratio < 1.25).mean()),
-    }
