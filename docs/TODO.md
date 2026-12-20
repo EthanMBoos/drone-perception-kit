@@ -37,10 +37,25 @@ drone has from its altimeter, and learns the rest.
    wrong.
 5. Test it on the real survey photos, which is the test that counts.
 
+## More scenes
+
+One park is not enough to train on and test on. None of the results above
+mean much until they hold in a place the model never saw. Build these two
+next, in this order. `docs/DATASETS.md` has the details.
+
+1. Ziegeleipark, a park in Germany. It is the first scene whose scale has to
+   come from the GPS in the photos, with no surveyed markers, which is what
+   nearly every other survey looks like. It is CC0, so the scene can be hosted
+   for anyone. It has no laser scans, so there is nothing to check it against.
+2. One place from UAVScenes. It has a laser sweep with every frame, so the
+   scene can be checked the way Graz is. It also has labels. It is flown much
+   higher, around 100 m.
+
+Both are flown higher than Graz. Nothing found so far has survey photos from
+below about 45 m.
+
 ## After that
 
-- More scenes. One park is not enough to train on and test on, and none of the
-  results above mean much until they hold in a place the model never saw.
 - Time the models on a Jetson.
 - Near the ground, where height says less, try two frames with the movement
   between them known.
